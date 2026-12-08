@@ -30,6 +30,10 @@ body {
   line-height: 1.65;
 }
 
+.hidden {
+  display: none !important;
+}
+
 .container {
   width: min(1160px, 92%);
   margin: 0 auto;
@@ -136,6 +140,7 @@ body {
   border-radius: 11px;
   border: none;
   cursor: pointer;
+  font-family: inherit;
   transition: 0.2s ease;
 }
 
@@ -618,6 +623,107 @@ select {
   color: var(--muted);
 }
 
+/* MODAL PORTAL SEKOLAH */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 999;
+  background: rgba(11, 19, 43, 0.65);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+.modal-box {
+  background: #fff;
+  width: min(560px, 100%);
+  max-height: 90vh;
+  border-radius: 18px;
+  box-shadow: 0 25px 50px rgba(15, 23, 42, 0.25);
+  overflow-y: auto;
+}
+
+.modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 18px 22px;
+  border-bottom: 1px solid var(--border);
+  background: var(--soft);
+}
+
+.modal-close {
+  background: #fff;
+  border: 1px solid var(--border);
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  font-size: 1.3rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.modal-body {
+  padding: 20px 22px;
+}
+
+.portal-tabs {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.portal-tab {
+  flex: 1;
+  padding: 9px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--soft);
+  font-weight: 700;
+  font-size: 0.86rem;
+  cursor: pointer;
+}
+
+.portal-tab.active {
+  background: var(--primary);
+  color: #fff;
+  border-color: var(--primary);
+}
+
+.portal-status {
+  margin-top: 12px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  font-size: 0.86rem;
+  background: #eff6ff;
+  color: var(--primary-dark);
+}
+
+.active-school-box {
+  margin-top: 16px;
+  padding: 14px;
+  border: 1px solid #bfdbfe;
+  background: #f8faff;
+  border-radius: 12px;
+}
+
+.active-school-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.module-launch-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+}
+
 /* FOOTER */
 .footer {
   background: var(--dark);
@@ -673,7 +779,8 @@ select {
   .hero-container,
   .catalog-grid,
   .order-grid,
-  .jenjang-grid {
+  .jenjang-grid,
+  .module-launch-grid {
     grid-template-columns: 1fr;
   }
 
