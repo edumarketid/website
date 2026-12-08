@@ -59,7 +59,7 @@
         </h1>
 
         <p class="hero-subtitle">
-          <strong>EduMarket.id</strong> menghadirkan solusi perangkat lunak pendidikan berbasis cloud yang ringan, aman, dan selaras dengan struktur kurikulum nasional—mulai dari <strong>Absensi Murid QR Code</strong> hingga <strong>CBT, e-Nilai, dan PPDB</strong>.
+          <strong>EduMarket.id</strong> menghadirkan solusi perangkat lunak pendidikan berbasis cloud yang ringan, aman, dan selaras dengan struktur kurikulum nasional—mulai dari <strong>Absensi Murid QR Code</strong> hingga <strong>CBT, e-Nilai, PPDB, dan Website Resmi Sekolah (.sch.id)</strong>.
         </p>
 
         <div class="hero-buttons">
@@ -225,14 +225,16 @@
 
         <article class="eco-card custom">
           <div class="eco-top">
-            <span class="eco-badge">Pengembangan Khusus</span>
-            <span class="eco-domain">edumarket.id</span>
+            <span class="eco-badge">Jasa Website &amp; Domain</span>
+            <span class="eco-domain">namasekolah.sch.id</span>
           </div>
-          <h3>Sistem Informasi &amp; Web Sekolah</h3>
+          <h3>Website Sekolah &amp; Domain .sch.id</h3>
           <p>
-            Layanan pembuatan website resmi sekolah (.sch.id), sistem arsip digital, serta pengembangan fitur administrasi khusus sesuai kebutuhan satuan pendidikan.
+            Jasa pembuatan website resmi sekolah yang rapi dan responsif, lengkap dengan pendampingan pemesanan serta konfigurasi domain resmi <strong>.sch.id</strong>.
           </p>
-          <a href="#kontak" class="eco-link">Diskusikan Kebutuhan →</a>
+          <button type="button" class="eco-link btn-link-rab" id="openRabBtn">
+            Lihat Rincian RAB &amp; Paket Harga →
+          </button>
         </article>
       </div>
     </div>
@@ -326,7 +328,7 @@
         <span class="eyebrow">Hubungi Pengembang</span>
         <h2>Butuh Bantuan Penerapan di Sekolah Anda?</h2>
         <p>
-          Tim EduMarket.id siap mendampingi sekolah Anda mulai dari pendaftaran akun, penyiapan data master siswa, hingga pelatihan singkat bagi operator dan guru.
+          Tim EduMarket.id siap mendampingi sekolah Anda mulai dari pendaftaran akun, pemesanan domain .sch.id, pembuatan website sekolah, hingga pelatihan singkat bagi operator dan guru.
         </p>
         <div class="contact-details">
           <div><strong>Pengembang:</strong> Ajiardin, S.T., Gr.</div>
@@ -346,9 +348,10 @@
         <label for="topicSelect">Topik Konsultasi</label>
         <select id="topicSelect">
           <option value="Pendaftaran & Aktivasi Portal Sekolah">Pendaftaran &amp; Aktivasi Portal Sekolah</option>
+          <option value="Jasa Website Sekolah & Domain .sch.id">Jasa Website Sekolah &amp; Domain .sch.id</option>
           <option value="Penerapan Absensi Murid QR Code">Penerapan Absensi Murid QR Code</option>
           <option value="Pelaksanaan Ujian CBT Sekolah">Pelaksanaan Ujian CBT Sekolah</option>
-          <option value="Pengembangan Sistem / Website Sekolah">Pengembangan Sistem / Website Sekolah</option>
+          <option value="Bundling Website .sch.id + Sistem Sekolah">Bundling Website .sch.id + Sistem Sekolah</option>
         </select>
 
         <button type="submit" class="btn btn-primary btn-full">
@@ -357,6 +360,111 @@
       </form>
     </div>
   </section>
+
+  <!-- MODAL RAB LAYANAN WEBSITE & DOMAIN .SCH.ID -->
+  <div id="rabModal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="rabModalTitle">
+    <div class="modal-box">
+      <div class="modal-header">
+        <div>
+          <span class="eyebrow">Estimasi Anggaran &amp; Paket Layanan</span>
+          <h3 id="rabModalTitle">Rincian RAB Website Sekolah, Domain .sch.id &amp; Sistem</h3>
+        </div>
+        <button type="button" id="closeRabBtn" class="modal-close" aria-label="Tutup">&times;</button>
+      </div>
+
+      <div class="modal-body">
+        <p class="modal-intro">
+          Struktur biaya disusun transparan dan ramah untuk perencanaan anggaran operasional sekolah (BOS/RKAS) tanpa biaya sewa server bulanan yang membebani.
+        </p>
+
+        <div class="table-responsive">
+          <table class="rab-table">
+            <thead>
+              <tr>
+                <th>No</th>
+                <th>Paket / Item Layanan</th>
+                <th>Rincian Fasilitas &amp; Pekerjaan</th>
+                <th>Biaya Tahun Ke-1</th>
+                <th>Perpanjangan / Thn</th>
+                <th>Aksi</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>1</td>
+                <td><strong>Jasa Domain Resmi <code>.sch.id</code></strong></td>
+                <td>
+                  <ul>
+                    <li>Pendaftaran domain <code>namasekolah.sch.id</code> (1 tahun)</li>
+                    <li>Pendampingan kelengkapan berkas syarat <code>.sch.id</code></li>
+                    <li>Konfigurasi DNS &amp; aktivasi sertifikat keamanan HTTPS/SSL</li>
+                  </ul>
+                </td>
+                <td class="price">Rp 200.000</td>
+                <td class="price">Rp 150.000</td>
+                <td>
+                  <button type="button" class="btn btn-primary btn-xs pilih-paket-btn" data-paket="Paket 1: Jasa Domain Resmi .sch.id (Rp 200.000)">
+                    Pilih
+                  </button>
+                </td>
+              </tr>
+
+              <tr class="row-highlight">
+                <td>2</td>
+                <td>
+                  <strong>Website Profil Sekolah + Domain <code>.sch.id</code></strong>
+                  <span class="tag-populer">Paling Diminati</span>
+                </td>
+                <td>
+                  <ul>
+                    <li>Termasuk pendaftaran domain resmi <code>.sch.id</code> (1 tahun)</li>
+                    <li>Desain website sekolah modern &amp; responsif (HP &amp; Laptop)</li>
+                    <li>Halaman Beranda, Profil, Visi-Misi, Jurusan/Program, Galeri &amp; Kontak</li>
+                    <li>Input konten awal &amp; panduan pengelolaan untuk operator sekolah</li>
+                  </ul>
+                </td>
+                <td class="price">Rp 750.000</td>
+                <td class="price">Rp 250.000</td>
+                <td>
+                  <button type="button" class="btn btn-primary btn-xs pilih-paket-btn" data-paket="Paket 2: Website Profil Sekolah + Domain .sch.id (Rp 750.000)">
+                    Pilih
+                  </button>
+                </td>
+              </tr>
+
+              <tr>
+                <td>3</td>
+                <td><strong>Bundling Lengkap (Website <code>.sch.id</code> + Sistem Sekolah)</strong></td>
+                <td>
+                  <ul>
+                    <li>Website Profil Sekolah + Domain resmi <code>.sch.id</code></li>
+                    <li>Integrasi Portal Sekolah (<strong>Absensi Murid QR Code, CBT, e-Nilai &amp; PPDB</strong>)</li>
+                    <li>Kustomisasi identitas, logo &amp; kop surat resmi sekolah</li>
+                    <li>Dukungan teknis &amp; pendampingan operator sepanjang tahun ajaran</li>
+                  </ul>
+                </td>
+                <td class="price">Rp 1.200.000</td>
+                <td class="price">Rp 600.000</td>
+                <td>
+                  <button type="button" class="btn btn-primary btn-xs pilih-paket-btn" data-paket="Paket 3: Bundling Website .sch.id + Sistem Sekolah Terpadu (Rp 1.200.000)">
+                    Pilih
+                  </button>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="rab-note">
+          <strong>Catatan Administrasi Sekolah:</strong>
+          <ul>
+            <li>Dokumen penawaran resmi / rincian RAB berkop dapat diterbitkan sesuai kebutuhan SPJ / RKAS sekolah.</li>
+            <li>Pendaftaran domain <code>.sch.id</code> memerlukan surat permohonan/kuasa kepala sekolah, SK pendirian/izin operasional sekolah, dan KTP penanggung jawab.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
 
   <!-- FOOTER -->
   <footer class="footer">
