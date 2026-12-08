@@ -3,450 +3,788 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>EduMarket.id — Katalog Produk &amp; Ekosistem Digitalisasi Sekolah</title>
-  <link rel="icon" type="image/png" href="icon-edumarketid.png" />
-  <link rel="apple-touch-icon" href="icon-edumarketid.png" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css" />
+  <title>EduMarket.id — Portal & Etalase Digitalisasi Sekolah</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
-<body>
-  <!-- NAVBAR -->
-  <header class="navbar" id="navbar">
-    <div class="container nav-inner">
-      <a href="#beranda" class="brand">
-        <img src="icon-edumarketid.png" alt="Logo EduMarket.id" class="brand-logo-img" />
-        <div class="brand-text">
-          <span class="brand-title">EduMarket<span class="dot">.id</span></span>
-          <span class="brand-sub">Gerbang Produk Digital Sekolah</span>
+<body class="min-h-screen bg-slate-100 text-slate-800 antialiased">
+
+  <!-- TOPBAR -->
+  <header class="bg-[#0b3c5d] text-white shadow-md sticky top-0 z-30">
+    <div class="max-w-6xl mx-auto px-4 py-3.5 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-10 h-10 rounded-xl bg-emerald-400/20 border border-emerald-300/40 flex items-center justify-center text-emerald-300 text-lg flex-shrink-0">
+          <i class="fa-solid fa-graduation-cap"></i>
         </div>
-      </a>
+        <div class="min-w-0">
+          <div class="flex items-center gap-2">
+            <span class="font-extrabold text-base tracking-tight">EduMarket.id</span>
+            <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-amber-400/20 text-amber-200 border border-amber-300/30">
+              Ekosistem Sekolah
+            </span>
+          </div>
+          <p class="text-xs text-slate-300 truncate">Satu Gerbang Layanan Digital Sekolah Terpadu</p>
+        </div>
+      </div>
 
-      <button class="menu-toggle" id="menuToggle" aria-label="Buka Menu">
-        <span></span>
-        <span></span>
-        <span></span>
-      </button>
-
-      <nav class="nav-menu" id="navMenu">
-        <a href="#katalog">Pilih Produk</a>
-        <a href="#jenjang">Lintas Jenjang</a>
-        <a href="#pesanan-saya">Estimasi RAB</a>
-        <button type="button" class="btn btn-outline btn-sm" id="openPortalBtn">Portal Sekolah</button>
-        <a href="#pesanan-saya" class="btn btn-primary btn-sm">
-          Keranjang (<span id="navCartCount">0</span>)
-        </a>
-      </nav>
+      <div id="session-bar" class="hidden items-center gap-2.5">
+        <span id="topbar-school-badge" class="hidden sm:inline-block text-xs bg-white/10 px-3 py-1.5 rounded-lg font-semibold truncate max-w-[220px]"></span>
+        <button onclick="logoutSchool()" class="px-3 py-1.5 rounded-lg bg-rose-500 hover:bg-rose-600 text-white text-xs font-bold transition">
+          <i class="fa-solid fa-right-from-bracket mr-1"></i> Keluar
+        </button>
+      </div>
     </div>
   </header>
 
-  <!-- HERO -->
-  <section id="beranda" class="hero">
-    <div class="container hero-container">
-      <div class="hero-content">
-        <div class="hero-badge">
-          <span class="pulse-dot"></span>
-          Katalog Aplikasi &amp; Layanan Digitalisasi Sekolah
-        </div>
+  <!-- HALAMAN AWAL: PROFIL (KIRI) + LOGIN & REGISTRASI (KANAN) -->
+  <main id="auth-section" class="max-w-6xl mx-auto px-4 py-6 lg:py-10">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
 
-        <h1>
-          Pilih &amp; Susun <span class="text-gradient">Produk Digital Sekolah</span> Sesuai Kebutuhan Anda
-        </h1>
-
-        <p class="hero-subtitle">
-          <strong>EduMarket.id</strong> adalah gerbang utama pemesanan dan akses sistem sekolah—mulai dari <strong>Absensi QR Code, CBT, e-Nilai, PPDB, e-Perpus, Tata Tertib &amp; Pelanggaran Siswa, Sarana Prasarana (Aset), hingga Website &amp; Domain .sch.id</strong>.
-        </p>
-
-        <div class="hero-buttons">
-          <a href="#katalog" class="btn btn-primary btn-lg">Pilih Produk Sekolah ↓</a>
-          <button type="button" class="btn btn-secondary btn-lg" id="heroPortalBtn">Daftar / Masuk Portal Sekolah</button>
-        </div>
-
-        <div class="hero-metrics">
-          <div class="metric-item">
-            <strong>Modular &amp; Fleksibel</strong>
-            <span>Pesan 1 modul atau paket lengkap</span>
+      <!-- SISI KIRI: PROFIL EDUMARKET.ID -->
+      <section class="lg:col-span-6 bg-gradient-to-br from-[#0b3c5d] via-[#12527e] to-[#0e7490] text-white rounded-3xl p-6 sm:p-8 shadow-xl flex flex-col justify-between">
+        <div class="space-y-5">
+          <div class="inline-flex items-center gap-2 bg-white/10 border border-white/20 px-3.5 py-1.5 rounded-full text-xs font-semibold">
+            <i class="fa-solid fa-sparkles text-amber-300"></i>
+            <span>Solusi Praktis untuk Sekolah & Madrasah</span>
           </div>
-          <div class="metric-divider"></div>
-          <div class="metric-item">
-            <strong>9 Jenjang Pendidikan</strong>
-            <span>PAUD, SD/MI, SMP/MTs, SMA/SMK/MA &amp; PT</span>
+
+          <div class="space-y-2">
+            <h1 class="text-2xl sm:text-3xl font-black leading-tight">
+              Bangun Administrasi Sekolah Cepat, Rapi, dan Terintegrasi.
+            </h1>
+            <p class="text-sm text-sky-100 leading-relaxed">
+              <strong>EduMarket.id</strong> membantu sekolah mengelola presensi QR, ujian berbasis komputer (CBT), penilaian rapor, hingga penerimaan siswa baru dalam satu ekosistem yang ringan dan mudah dioperasikan.
+            </p>
           </div>
-          <div class="metric-divider"></div>
-          <div class="metric-item">
-            <strong>Siap BOS / RKAS</strong>
-            <span>Rincian RAB jelas &amp; terukur</span>
+
+          <div class="bg-white/10 border border-white/15 rounded-2xl p-4">
+            <p class="text-xs uppercase tracking-wider text-amber-200 font-bold mb-1">Slogan Kami</p>
+            <p class="text-sm sm:text-base font-bold italic text-white">
+              "Digitalisasi Sekolah Tepat Guna — Ringan Dipakai, Siap Mengabdi."
+            </p>
           </div>
-        </div>
-      </div>
 
-      <div class="hero-summary-card">
-        <span class="mini-tag">Cara Pemesanan Cepat</span>
-        <h3>3 Langkah Memesan di EduMarket.id</h3>
-        <ol class="quick-steps">
-          <li><strong>Centang Produk:</strong> Pilih aplikasi atau layanan yang dibutuhkan sekolah Anda.</li>
-          <li><strong>Cek Ringkasan RAB:</strong> Sistem merangkum pilihan dan estimasi biayanya otomatis.</li>
-          <li><strong>Kirim Pesanan:</strong> Kirim rincian ke WhatsApp pengembang atau aktifkan akun sekolah.</li>
-        </ol>
-        <div class="hero-card-footer">
-          <span>Kontak Langsung: <strong>0852-9887-5399</strong></span>
-          <span class="badge-soft">Ajiardin, S.T., Gr.</span>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- KATALOG PILIH PRODUK -->
-  <section id="katalog" class="section">
-    <div class="container">
-      <div class="section-header center">
-        <span class="eyebrow">Katalog Produk &amp; Modul</span>
-        <h2>Centang Produk yang Ingin Dipesan Sekolah Anda</h2>
-        <p>
-          Anda bisa memilih satu atau beberapa aplikasi sekaligus. Ringkasan pilihan dan estimasi biaya akan otomatis muncul di bagian pemesanan di bawah.
-        </p>
-      </div>
-
-      <div class="filter-bar" id="filterBar">
-        <button type="button" class="filter-btn active" data-filter="all">Semua Produk</button>
-        <button type="button" class="filter-btn" data-filter="akademik">Absensi, CBT &amp; Nilai</button>
-        <button type="button" class="filter-btn" data-filter="manajemen">Perpus, Tatib, Sarpras &amp; PPDB</button>
-        <button type="button" class="filter-btn" data-filter="web">Website &amp; Domain .sch.id</button>
-      </div>
-
-      <div class="catalog-grid" id="catalogGrid">
-        <article class="product-card" data-category="akademik" data-id="absensi_qr" data-name="Absensi Murid (QR Code)" data-price="300000" data-unit="/tahun">
-          <div class="card-top">
-            <span class="prod-badge blue">Akademik &amp; Harian</span>
-            <span class="prod-price">Rp 300.000<small>/tahun</small></span>
-          </div>
-          <h3>Absensi Murid (QR Code)</h3>
-          <p>Pencatatan kehadiran harian siswa berbasis QR Code, cetak kartu QR, scan cepat via kamera HP/laptop, dan rekap kehadiran per kelas.</p>
-          <div class="card-bottom">
-            <span class="sub-info">absensi.edumarket.id</span>
-            <label class="select-toggle">
-              <input type="checkbox" class="product-checkbox" />
-              <span>Pilih Produk</span>
-            </label>
-          </div>
-        </article>
-
-        <article class="product-card" data-category="akademik" data-id="cbt" data-name="Ujian Berbasis Komputer (CBT)" data-price="350000" data-unit="/tahun">
-          <div class="card-top">
-            <span class="prod-badge indigo">Penilaian &amp; Ujian</span>
-            <span class="prod-price">Rp 350.000<small>/tahun</small></span>
-          </div>
-          <h3>CBT (Ujian Berbasis Komputer)</h3>
-          <p>Bank soal bergambar, pengacakan soal &amp; opsi, pengamanan layar penuh/anti-curang, koreksi otomatis, dan rekap hasil ujian.</p>
-          <div class="card-bottom">
-            <span class="sub-info">cbt.edumarket.id</span>
-            <label class="select-toggle">
-              <input type="checkbox" class="product-checkbox" />
-              <span>Pilih Produk</span>
-            </label>
-          </div>
-        </article>
-
-        <article class="product-card" data-category="akademik" data-id="e_nilai" data-name="e-Nilai Akademik" data-price="250000" data-unit="/tahun">
-          <div class="card-top">
-            <span class="prod-badge teal">Rekap Nilai</span>
-            <span class="prod-price">Rp 250.000<small>/tahun</small></span>
-          </div>
-          <h3>e-Nilai</h3>
-          <p>Pengolahan nilai formatif dan sumatif guru sesuai kelompok mata pelajaran dan struktur kurikulum masing-masing jenjang.</p>
-          <div class="card-bottom">
-            <span class="sub-info">nilai.edumarket.id</span>
-            <label class="select-toggle">
-              <input type="checkbox" class="product-checkbox" />
-              <span>Pilih Produk</span>
-            </label>
-          </div>
-        </article>
-
-        <article class="product-card" data-category="manajemen" data-id="ppdb" data-name="PPDB Online" data-price="250000" data-unit="/tahun">
-          <div class="card-top">
-            <span class="prod-badge amber">Penerimaan Siswa</span>
-            <span class="prod-price">Rp 250.000<small>/tahun</small></span>
-          </div>
-          <h3>PPDB Online</h3>
-          <p>Pendaftaran calon peserta didik baru secara daring, verifikasi berkas oleh panitia, pengumuman hasil, hingga migrasi data siswa diterima.</p>
-          <div class="card-bottom">
-            <span class="sub-info">ppdb.edumarket.id</span>
-            <label class="select-toggle">
-              <input type="checkbox" class="product-checkbox" />
-              <span>Pilih Produk</span>
-            </label>
-          </div>
-        </article>
-
-        <article class="product-card" data-category="manajemen" data-id="e_perpus" data-name="Perpustakaan Digital / e-Perpus" data-price="250000" data-unit="/tahun">
-          <div class="card-top">
-            <span class="prod-badge teal">Literasi Sekolah</span>
-            <span class="prod-price">Rp 250.000<small>/tahun</small></span>
-          </div>
-          <h3>Perpustakaan Digital (e-Perpus)</h3>
-          <p>Katalog koleksi buku &amp; bahan bacaan digital sekolah, pencatatan peminjaman/pengembalian, serta pemantauan aktivitas baca siswa.</p>
-          <div class="card-bottom">
-            <span class="sub-info">e-Perpus Sekolah</span>
-            <label class="select-toggle">
-              <input type="checkbox" class="product-checkbox" />
-              <span>Pilih Produk</span>
-            </label>
-          </div>
-        </article>
-
-        <article class="product-card" data-category="manajemen" data-id="tata_tertib" data-name="Aplikasi Tata Tertib & Pelanggaran Siswa" data-price="250000" data-unit="/tahun">
-          <div class="card-top">
-            <span class="prod-badge rose">Kesiswaan &amp; Disiplin</span>
-            <span class="prod-price">Rp 250.000<small>/tahun</small></span>
-          </div>
-          <h3>Tata Tertib &amp; Pelanggaran Siswa</h3>
-          <p>Pencatatan pelanggaran tata tertib siswa, poin/tindak lanjut pembinaan, rekap per kelas/jurusan, serta pelaporan kesiswaan yang tertib.</p>
-          <div class="card-bottom">
-            <span class="sub-info">Kesiswaan &amp; BK</span>
-            <label class="select-toggle">
-              <input type="checkbox" class="product-checkbox" />
-              <span>Pilih Produk</span>
-            </label>
-          </div>
-        </article>
-
-        <article class="product-card" data-category="manajemen" data-id="sarpras" data-name="Aplikasi Sarana & Prasarana (Aset Sekolah)" data-price="250000" data-unit="/tahun">
-          <div class="card-top">
-            <span class="prod-badge indigo">Aset &amp; Inventaris</span>
-            <span class="prod-price">Rp 250.000<small>/tahun</small></span>
-          </div>
-          <h3>Sarana &amp; Prasarana (Aset Sekolah)</h3>
-          <p>Pendataan ruangan, laboratorium, bengkel/RPS, dan inventaris barang/peralatan sekolah beserta kondisi aset dan rekap laporan sarpras.</p>
-          <div class="card-bottom">
-            <span class="sub-info">Inventaris &amp; Ruangan</span>
-            <label class="select-toggle">
-              <input type="checkbox" class="product-checkbox" />
-              <span>Pilih Produk</span>
-            </label>
-          </div>
-        </article>
-
-        <article class="product-card" data-category="web" data-id="domain_sch_id" data-name="Jasa Domain Resmi .sch.id" data-price="200000" data-unit="/tahun">
-          <div class="card-top">
-            <span class="prod-badge blue">Domain Sekolah</span>
-            <span class="prod-price">Rp 200.000<small>/tahun</small></span>
-          </div>
-          <h3>Jasa Domain Resmi <code>.sch.id</code></h3>
-          <p>Pendaftaran nama domain resmi <code>namasekolah.sch.id</code> (modal domain ±Rp60.000 + jasa berkas &amp; setting DNS/HTTPS).</p>
-          <div class="card-bottom">
-            <span class="sub-info">namasekolah.sch.id</span>
-            <label class="select-toggle">
-              <input type="checkbox" class="product-checkbox" />
-              <span>Pilih Produk</span>
-            </label>
-          </div>
-        </article>
-
-        <article class="product-card" data-category="web" data-id="web_sekolah" data-name="Jasa Pembuatan Website Profil Sekolah" data-price="550000" data-unit=" setup">
-          <div class="card-top">
-            <span class="prod-badge amber">Profil Web Sekolah</span>
-            <span class="prod-price">Rp 550.000<small> setup</small></span>
-          </div>
-          <h3>Pembuatan Website Sekolah</h3>
-          <p>Desain &amp; bangun website profil sekolah modern (sambutan kepala sekolah, profil, jurusan/program, berita, galeri &amp; kontak).</p>
-          <div class="card-bottom">
-            <span class="sub-info">Web Profil Sekolah</span>
-            <label class="select-toggle">
-              <input type="checkbox" class="product-checkbox" />
-              <span>Pilih Produk</span>
-            </label>
-          </div>
-        </article>
-      </div>
-    </div>
-  </section>
-
-  <!-- PANEL RINGKASAN PESANAN & FORM ORDER -->
-  <section id="pesanan-saya" class="section section-soft">
-    <div class="container order-grid">
-      <div class="summary-card">
-        <span class="eyebrow">Ringkasan Pilihan Produk</span>
-        <h3>Daftar Pesanan &amp; Estimasi RAB</h3>
-        <p class="muted-sm">Produk yang Anda centang di atas otomatis tampil di sini.</p>
-
-        <ul id="selectedItemsList" class="selected-list">
-          <li class="empty-state">Belum ada produk yang dipilih. Silakan centang minimal satu produk di katalog atas.</li>
-        </ul>
-
-        <div class="custom-request-box">
-          <label for="customProductNote">Kebutuhan Modul / Fitur Tambahan Lainnya (Opsional)</label>
-          <input type="text" id="customProductNote" placeholder="Contoh: Modul BK, jadwal pelajaran, arsip surat, atau fitur khusus..." />
-        </div>
-
-        <div class="total-row">
-          <span>Estimasi Total Awal</span>
-          <strong id="totalEstimate">Rp 0</strong>
-        </div>
-        <p class="rab-disclaimer">
-          *Estimasi awal bersifat indikatif untuk penyusunan RAB/RKAS sekolah dan dapat disesuaikan dengan kesepakatan cakupan fitur &amp; kebutuhan pendampingan.
-        </p>
-      </div>
-
-      <form id="orderForm" class="order-form-card">
-        <span class="eyebrow">Form Pemesanan Sekolah</span>
-        <h3>Kirim Rincian Pesanan</h3>
-
-        <label for="orderSchoolName">Nama Sekolah / Lembaga</label>
-        <input type="text" id="orderSchoolName" placeholder="Contoh: SMKN 1 Wakatobi" required />
-
-        <label for="orderJenjang">Jenjang Pendidikan</label>
-        <select id="orderJenjang" required>
-          <option value="">-- Pilih Jenjang --</option>
-          <option value="PAUD">PAUD</option>
-          <option value="SD">SD</option>
-          <option value="MI">MI</option>
-          <option value="SMP">SMP</option>
-          <option value="MTs">MTs</option>
-          <option value="SMA">SMA</option>
-          <option value="SMK">SMK</option>
-          <option value="MA">MA</option>
-          <option value="PT">Perguruan Tinggi (PT)</option>
-        </select>
-
-        <label for="orderPic">Nama Pemesan / Operator / Kepala Sekolah</label>
-        <input type="text" id="orderPic" placeholder="Contoh: Ajiardin, S.T., Gr." required />
-
-        <label for="orderWa">Nomor WhatsApp Aktif</label>
-        <input type="tel" id="orderWa" placeholder="Contoh: 085298875399" required />
-
-        <button type="submit" class="btn btn-primary btn-full">
-          Pesan via WhatsApp (0852-9887-5399) →
-        </button>
-
-        <button type="button" class="btn btn-secondary btn-full" id="orderPortalBtn">
-          Daftar / Masuk Akun Sekolah di EduMarket.id
-        </button>
-      </form>
-    </div>
-  </section>
-
-  <!-- DUKUNGAN LINTAS JENJANG -->
-  <section id="jenjang" class="section">
-    <div class="container">
-      <div class="section-header center">
-        <span class="eyebrow">Dukungan Lintas Jenjang</span>
-        <h2>Menyesuaikan Profil &amp; Struktur Tiap Jenjang</h2>
-      </div>
-
-      <div class="jenjang-grid">
-        <div class="jenjang-item">
-          <div class="jenjang-tag">PAUD • SD • MI</div>
-          <h3>Jenjang Dasar &amp; Madrasah Ibtidaiyah</h3>
-          <p>Menyesuaikan struktur kelas awal hingga kelas VI serta kelompok mata pelajaran keagamaan khusus MI.</p>
-        </div>
-        <div class="jenjang-item">
-          <div class="jenjang-tag">SMP • MTs</div>
-          <h3>Jenjang Menengah Pertama &amp; MTs</h3>
-          <p>Mendukung rombel kelas VII–IX per bidang studi dan mata pelajaran khas Madrasah Tsanawiyah.</p>
-        </div>
-        <div class="jenjang-item">
-          <div class="jenjang-tag">SMA • SMK • MA • PT</div>
-          <h3>Menengah Atas, Kejuruan &amp; Perguruan Tinggi</h3>
-          <p>Membedakan struktur SMA/MA, jurusan/konsentrasi keahlian &amp; PKL SMK, serta kebutuhan Perguruan Tinggi.</p>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- MODAL PORTAL SEKOLAH (DAFTAR / MASUK BERBASIS NPSN) -->
-  <div id="portalSekolahModal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="portalModalTitle">
-    <div class="modal-box">
-      <div class="modal-header">
-        <div>
-          <span class="eyebrow">Portal Akun Sekolah</span>
-          <h3 id="portalModalTitle">Daftar atau Masuk Akun Sekolah</h3>
-        </div>
-        <button type="button" id="closePortalBtn" class="modal-close" aria-label="Tutup">&times;</button>
-      </div>
-
-      <div class="modal-body">
-        <div class="portal-tabs">
-          <button type="button" class="portal-tab active" data-tab="login">Masuk (NPSN)</button>
-          <button type="button" class="portal-tab" data-tab="register">Daftar Sekolah Baru</button>
-        </div>
-
-        <form id="portalLoginForm" class="portal-form">
-          <label for="loginNpsn">NPSN Sekolah</label>
-          <input type="text" id="loginNpsn" placeholder="Contoh: 40404230" required />
-          <button type="submit" class="btn btn-primary btn-full">Masuk &amp; Muat Modul Sekolah</button>
-        </form>
-
-        <form id="portalRegisterForm" class="portal-form hidden">
-          <label for="regNpsn">NPSN Sekolah</label>
-          <input type="text" id="regNpsn" placeholder="Contoh: 40404230" required />
-
-          <label for="regNamaSekolah">Nama Sekolah</label>
-          <input type="text" id="regNamaSekolah" placeholder="Contoh: SMKN 1 Wakatobi" required />
-
-          <label for="regJenjang">Jenjang</label>
-          <select id="regJenjang" required>
-            <option value="">-- Pilih Jenjang --</option>
-            <option value="PAUD">PAUD</option>
-            <option value="SD">SD</option>
-            <option value="MI">MI</option>
-            <option value="SMP">SMP</option>
-            <option value="MTs">MTs</option>
-            <option value="SMA">SMA</option>
-            <option value="SMK">SMK</option>
-            <option value="MA">MA</option>
-            <option value="PT">Perguruan Tinggi (PT)</option>
-          </select>
-
-          <label for="regAlamat">Alamat Singkat (Opsional)</label>
-          <input type="text" id="regAlamat" placeholder="Contoh: Wangi-Wangi Selatan, Wakatobi" />
-
-          <button type="submit" class="btn btn-primary btn-full">Simpan &amp; Aktifkan Akun Sekolah</button>
-        </form>
-
-        <div id="portalStatusMsg" class="portal-status hidden"></div>
-
-        <div id="portalActiveSchoolBox" class="active-school-box hidden">
-          <div class="active-school-head">
-            <div>
-              <strong id="activeSchoolTitle">-</strong>
-              <div id="activeSchoolMeta" class="muted-sm">-</div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+            <div class="bg-slate-950/25 border border-white/10 rounded-2xl p-3.5">
+              <div class="flex items-center gap-2 text-emerald-300 font-bold text-xs mb-1">
+                <i class="fa-solid fa-qrcode"></i> Absensi Murid QR
+              </div>
+              <p class="text-xs text-sky-100">Scan cepat, rekap otomatis, cetak kartu & laporan.</p>
             </div>
-            <span class="badge-soft">Aktif</span>
-          </div>
-          <div class="module-launch-grid">
-            <a id="launchAbsensiLink" href="https://absensi.edumarket.id" class="btn btn-primary btn-sm">Buka Absensi QR →</a>
-            <a id="launchCbtLink" href="https://cbt.edumarket.id" class="btn btn-secondary btn-sm">Buka CBT →</a>
-            <a id="launchNilaiLink" href="https://nilai.edumarket.id" class="btn btn-secondary btn-sm">Buka e-Nilai →</a>
-            <a id="launchPpdbLink" href="https://ppdb.edumarket.id" class="btn btn-secondary btn-sm">Buka PPDB →</a>
+            <div class="bg-slate-950/25 border border-white/10 rounded-2xl p-3.5">
+              <div class="flex items-center gap-2 text-amber-300 font-bold text-xs mb-1">
+                <i class="fa-solid fa-laptop-code"></i> CBT & e-Nilai
+              </div>
+              <p class="text-xs text-sky-100">Ujian terjadwal anti-curang dan rekap nilai terstruktur.</p>
+            </div>
+            <div class="bg-slate-950/25 border border-white/10 rounded-2xl p-3.5">
+              <div class="flex items-center gap-2 text-cyan-300 font-bold text-xs mb-1">
+                <i class="fa-solid fa-user-plus"></i> PPDB Online
+              </div>
+              <p class="text-xs text-sky-100">Pendaftaran peserta didik baru terdata rapi sejak awal.</p>
+            </div>
+            <div class="bg-slate-950/25 border border-white/10 rounded-2xl p-3.5">
+              <div class="flex items-center gap-2 text-rose-200 font-bold text-xs mb-1">
+                <i class="fa-solid fa-shield-halved"></i> Isolasi Data per NPSN
+              </div>
+              <p class="text-xs text-sky-100">Data tiap sekolah terpisah rapi berdasarkan NPSN.</p>
+            </div>
           </div>
         </div>
-      </div>
-    </div>
-  </div>
 
-  <!-- FOOTER -->
-  <footer class="footer">
-    <div class="container footer-inner">
+        <div class="mt-6 pt-4 border-t border-white/15 flex flex-wrap items-center justify-between gap-2 text-xs text-sky-100">
+          <span><i class="fa-solid fa-check-circle text-emerald-300 mr-1"></i> Aktivasi cepat via konfirmasi WA</span>
+          <span>Dikelola oleh Tim EduMarket.id</span>
+        </div>
+      </section>
+
+      <!-- SISI KANAN: FORM LOGIN & REGISTRASI -->
+      <section class="lg:col-span-6 bg-white rounded-3xl p-6 sm:p-8 shadow-xl border border-slate-200 flex flex-col justify-between">
+        <div>
+          <!-- SWITCH TAB -->
+          <div class="grid grid-cols-2 gap-2 bg-slate-100 p-1.5 rounded-2xl mb-6">
+            <button id="tab-login" onclick="switchAuthTab('login')" class="py-2.5 rounded-xl text-xs sm:text-sm font-extrabold bg-[#0b3c5d] text-white shadow transition">
+              <i class="fa-solid fa-right-to-bracket mr-1.5"></i> Login Sekolah
+            </button>
+            <button id="tab-register" onclick="switchAuthTab('register')" class="py-2.5 rounded-xl text-xs sm:text-sm font-extrabold text-slate-600 hover:text-slate-900 transition">
+              <i class="fa-solid fa-school-circle-check mr-1.5"></i> Registrasi Sekolah
+            </button>
+          </div>
+
+          <div id="auth-alert" class="hidden mb-4 p-3.5 rounded-2xl text-xs font-semibold leading-relaxed"></div>
+
+          <!-- FORM LOGIN -->
+          <form id="form-login" onsubmit="handleLogin(event)" class="space-y-4">
+            <div>
+              <h2 class="text-lg font-extrabold text-slate-900">Masuk ke Etalase Sekolah</h2>
+              <p class="text-xs text-slate-500 mt-0.5">Gunakan username yang telah didaftarkan dan disetujui admin.</p>
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Username Sekolah</label>
+              <input id="login-username" type="text" required placeholder="Contoh: smkn1wakatobi"
+                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-sky-600" />
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Password</label>
+              <input id="login-password" type="password" required placeholder="Masukkan password"
+                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-sky-600" />
+            </div>
+
+            <button id="btn-login" type="submit"
+              class="w-full py-3 rounded-xl bg-[#0b3c5d] hover:bg-[#092f49] text-white font-extrabold text-sm shadow-md transition flex items-center justify-center gap-2">
+              <i class="fa-solid fa-store"></i> Masuk & Buka Etalase
+            </button>
+          </form>
+
+          <!-- FORM REGISTRASI -->
+          <form id="form-register" onsubmit="handleRegister(event)" class="space-y-3.5 hidden">
+            <div>
+              <h2 class="text-lg font-extrabold text-slate-900">Daftarkan Sekolah Baru</h2>
+              <p class="text-xs text-slate-500 mt-0.5">Setelah daftar, konfirmasi ke WhatsApp admin untuk proses persetujuan akun.</p>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">NPSN *</label>
+                <input id="reg-npsn" type="text" required maxlength="12" placeholder="8 digit NPSN"
+                  class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Jenjang</label>
+                <select id="reg-jenjang" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-emerald-600">
+                  <option value="SMK">SMK</option>
+                  <option value="SMA">SMA</option>
+                  <option value="SMP">SMP</option>
+                  <option value="SD">SD</option>
+                  <option value="MA/MTs/MI">MA / MTs / MI</option>
+                </select>
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Nama Sekolah *</label>
+              <input id="reg-nama-sekolah" type="text" required placeholder="Contoh: SMK Negeri 1 Wakatobi"
+                class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600" />
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Username Login *</label>
+                <input id="reg-username" type="text" required placeholder="Huruf/angka tanpa spasi"
+                  class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Password *</label>
+                <input id="reg-password" type="password" required minlength="6" placeholder="Minimal 6 karakter"
+                  class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600" />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Nama Penanggung Jawab *</label>
+                <input id="reg-kontak" type="text" required placeholder="Nama operator / wakasek"
+                  class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">No. WhatsApp Konfirmasi *</label>
+                <input id="reg-wa" type="tel" required placeholder="08xxxxxxxxxx"
+                  class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600" />
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Kode Promo (Opsional)</label>
+              <div class="flex gap-2">
+                <input id="reg-promo" type="text" placeholder="Masukkan kode promo bila ada"
+                  class="flex-1 px-3 py-2 rounded-xl border border-slate-300 text-sm uppercase focus:outline-none focus:ring-2 focus:ring-emerald-600" />
+                <button type="button" onclick="cekKodePromo()"
+                  class="px-3.5 py-2 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 font-bold text-xs border border-amber-300 transition flex-shrink-0">
+                  Cek Kode
+                </button>
+              </div>
+              <p id="promo-feedback" class="text-[11px] mt-1 text-slate-500"></p>
+            </div>
+
+            <button id="btn-register" type="submit"
+              class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-sm shadow-md transition flex items-center justify-center gap-2">
+              <i class="fa-solid fa-paper-plane"></i> Daftar & Kirim Konfirmasi WA
+            </button>
+          </form>
+        </div>
+
+        <div class="mt-5 pt-3.5 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-500">
+          <span>Butuh bantuan aktivasi?</span>
+          <a href="https://wa.me/6285298875399?text=Halo%20Admin%20EduMarket.id%2C%20saya%20ingin%20bantuan%20pendaftaran%20sekolah."
+             target="_blank" rel="noopener" class="font-bold text-emerald-700 hover:underline">
+            <i class="fa-brands fa-whatsapp mr-1"></i> Chat Admin WA
+          </a>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- HALAMAN SETELAH LOGIN: SELAMAT DATANG + ETALASE PRODUK -->
+  <main id="storefront-section" class="hidden max-w-6xl mx-auto px-4 py-6 space-y-6">
+    <!-- BANNER SELAMAT DATANG -->
+    <section class="bg-gradient-to-r from-[#0b3c5d] to-[#0f766e] text-white rounded-3xl p-6 sm:p-7 shadow-lg flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+      <div class="space-y-1.5">
+        <div class="inline-flex items-center gap-2 bg-white/15 px-3 py-1 rounded-full text-xs font-bold">
+          <i class="fa-solid fa-circle-check text-emerald-300"></i>
+          <span>Akun Sekolah Terverifikasi</span>
+        </div>
+        <h2 id="welcome-school-title" class="text-xl sm:text-2xl font-black">
+          Selamat Datang, Nama Sekolah
+        </h2>
+        <p id="welcome-school-meta" class="text-xs sm:text-sm text-sky-100">
+          NPSN: - • Username: - • Status: AKTIF
+        </p>
+      </div>
+
+      <div class="bg-white/10 border border-white/20 rounded-2xl px-4 py-3 text-xs space-y-1 flex-shrink-0">
+        <div class="font-bold text-amber-200"><i class="fa-solid fa-tag mr-1"></i> Promo Terdaftar</div>
+        <div id="welcome-promo-info" class="text-white font-semibold">Tidak menggunakan kode promo</div>
+      </div>
+    </section>
+
+    <!-- JUDUL ETALASE -->
+    <section class="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
       <div>
-        <div class="footer-brand-row">
-          <img src="icon-edumarketid.png" alt="Logo EduMarket.id" class="footer-logo-img" />
-          <div class="brand-title light">EduMarket<span class="dot">.id</span></div>
-        </div>
-        <p>Gerbang Produk &amp; Ekosistem Digitalisasi Sekolah • Dikembangkan oleh Ajiardin, S.T., Gr.</p>
+        <h3 class="text-lg sm:text-xl font-black text-slate-900">Etalase Produk EduMarket.id</h3>
+        <p class="text-xs sm:text-sm text-slate-500">Pilih produk atau modul yang ingin Anda aktifkan dan buka untuk sekolah Anda.</p>
       </div>
-      <div class="footer-links">
-        <a href="#katalog">Katalog Produk</a>
-        <a href="https://absensi.edumarket.id">Absensi QR</a>
-        <a href="https://cbt.edumarket.id">CBT</a>
-        <a href="https://nilai.edumarket.id">e-Nilai</a>
-        <a href="https://ppdb.edumarket.id">PPDB</a>
-      </div>
-    </div>
-  </footer>
+      <div id="store-status-note" class="text-xs font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 px-3 py-1.5 rounded-xl"></div>
+    </section>
 
-  <script src="app.js"></script>
+    <!-- DAFTAR PRODUK ETALASE -->
+    <section id="product-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"></section>
+  </main>
+
+  <script>
+    const PORTAL_SB_URL = "https://dxajtfkjewarkcohnizt.supabase.co";
+    const PORTAL_SB_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImR4YWp0ZmtqZXdhcmtjb2huaXp0Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY3MjM3MjYsImV4cCI6MjExMjI5OTcyNn0.2oRM49BZNiBCwbrdikXKusqzpr4grQOqR0RGB9B1uUM";
+    const ADMIN_WA_NUMBER = "6285298875399";
+    const sb = supabase.createClient(PORTAL_SB_URL, PORTAL_SB_KEY);
+
+    const ETALASE_PRODUK = [
+      {
+        kode: "ABSENSI_QR",
+        nama: "Absensi Murid (QR Code)",
+        deskripsi: "Scan QR harian pagi/siang, antrean sinkronisasi, cetak kartu pelajar QR, dan laporan kehadiran.",
+        hargaNormal: 600000,
+        ikon: "fa-qrcode",
+        warna: "bg-blue-600",
+        url: "https://absensi.edumarket.id",
+        tersedia: true
+      },
+      {
+        kode: "CBT_UJIAN",
+        nama: "Sistem Ujian (CBT)",
+        deskripsi: "Ujian berbasis komputer terjadwal dengan pengawasan sesi, bank soal, dan rekap hasil ujian.",
+        hargaNormal: 600000,
+        ikon: "fa-laptop-code",
+        warna: "bg-indigo-600",
+        url: "",
+        tersedia: false
+      },
+      {
+        kode: "E_NILAI",
+        nama: "e-Nilai & Rapor",
+        deskripsi: "Pengolahan nilai mapel, leger kolektif, capaian kompetensi, dan cetak rapor sekolah.",
+        hargaNormal: 600000,
+        ikon: "fa-file-lines",
+        warna: "bg-emerald-600",
+        url: "",
+        tersedia: false
+      },
+      {
+        kode: "PPDB_ONLINE",
+        nama: "PPDB Online Sekolah",
+        deskripsi: "Formulir pendaftaran peserta didik baru, verifikasi berkas, dan rekap pendaftar terpusat.",
+        hargaNormal: 500000,
+        ikon: "fa-user-plus",
+        warna: "bg-teal-600",
+        url: "",
+        tersedia: false
+      },
+      {
+        kode: "WEBSITE_SEKOLAH",
+        nama: "Website Profil Sekolah",
+        deskripsi: "Halaman informasi resmi sekolah, jurusan/program keahlian, berita kegiatan, dan kontak.",
+        hargaNormal: 500000,
+        ikon: "fa-globe",
+        warna: "bg-cyan-700",
+        url: "",
+        tersedia: false
+      }
+    ];
+
+    let currentSchool = null;
+    let appliedPromo = null;
+
+    function formatRupiah(num) {
+      return "Rp" + Number(num || 0).toLocaleString("id-ID");
+    }
+
+    function showAuthAlert(message, type = "info") {
+      const box = document.getElementById("auth-alert");
+      const styles = {
+        info: "bg-sky-50 text-sky-900 border border-sky-200",
+        success: "bg-emerald-50 text-emerald-900 border border-emerald-200",
+        error: "bg-rose-50 text-rose-900 border border-rose-200",
+        warn: "bg-amber-50 text-amber-900 border border-amber-200"
+      };
+      box.className = `mb-4 p-3.5 rounded-2xl text-xs font-semibold leading-relaxed ${styles[type] || styles.info}`;
+      box.innerHTML = message;
+      box.classList.remove("hidden");
+    }
+
+    function hideAuthAlert() {
+      document.getElementById("auth-alert").classList.add("hidden");
+    }
+
+    function switchAuthTab(tab) {
+      hideAuthAlert();
+      const isLogin = tab === "login";
+      document.getElementById("form-login").classList.toggle("hidden", !isLogin);
+      document.getElementById("form-register").classList.toggle("hidden", isLogin);
+
+      document.getElementById("tab-login").className = isLogin
+        ? "py-2.5 rounded-xl text-xs sm:text-sm font-extrabold bg-[#0b3c5d] text-white shadow transition"
+        : "py-2.5 rounded-xl text-xs sm:text-sm font-extrabold text-slate-600 hover:text-slate-900 transition";
+
+      document.getElementById("tab-register").className = !isLogin
+        ? "py-2.5 rounded-xl text-xs sm:text-sm font-extrabold bg-emerald-600 text-white shadow transition"
+        : "py-2.5 rounded-xl text-xs sm:text-sm font-extrabold text-slate-600 hover:text-slate-900 transition";
+    }
+
+    async function hashPassword(text) {
+      const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
+      return Array.from(new Uint8Array(buf)).map((b) => b.toString(16).padStart(2, "0")).join("");
+    }
+
+    async function validatePromoCode(rawCode) {
+      const kode = (rawCode || "").trim().toUpperCase();
+      if (!kode) return null;
+
+      const { data, error } = await sb
+        .from("kode_promo")
+        .select("kode, keterangan, potongan_persen, kuota, terpakai, aktif")
+        .eq("kode", kode)
+        .maybeSingle();
+
+      if (error || !data || !data.aktif) return { valid: false, pesan: "Kode promo tidak ditemukan atau tidak aktif." };
+      if (Number(data.terpakai || 0) >= Number(data.kuota || 0)) {
+        return { valid: false, pesan: "Kuota kode promo sudah habis." };
+      }
+      return { valid: true, data };
+    }
+
+    async function cekKodePromo() {
+      const fb = document.getElementById("promo-feedback");
+      const raw = document.getElementById("reg-promo").value;
+      if (!raw.trim()) {
+        appliedPromo = null;
+        fb.className = "text-[11px] mt-1 text-slate-500";
+        fb.textContent = "Kosongkan jika tidak memiliki kode promo.";
+        return;
+      }
+
+      fb.className = "text-[11px] mt-1 text-sky-700 font-semibold";
+      fb.textContent = "Memeriksa kode promo...";
+      const res = await validatePromoCode(raw);
+
+      if (!res || !res.valid) {
+        appliedPromo = null;
+        fb.className = "text-[11px] mt-1 text-rose-600 font-semibold";
+        fb.textContent = res ? res.pesan : "Kode promo tidak valid.";
+        return;
+      }
+
+      appliedPromo = res.data;
+      const labelDiskon = Number(res.data.potongan_persen) >= 100
+        ? "GRATIS 100% (Akses Promo Rekan/Teman)"
+        : `Diskon ${res.data.potongan_persen}%`;
+      fb.className = "text-[11px] mt-1 text-emerald-700 font-bold";
+      fb.textContent = `Kode ${res.data.kode} valid: ${labelDiskon}${res.data.keterangan ? " — " + res.data.keterangan : ""}.`;
+    }
+
+    async function handleRegister(e) {
+      e.preventDefault();
+      hideAuthAlert();
+
+      const btn = document.getElementById("btn-register");
+      const npsn = document.getElementById("reg-npsn").value.trim();
+      const jenjang = document.getElementById("reg-jenjang").value;
+      const namaSekolah = document.getElementById("reg-nama-sekolah").value.trim();
+      const username = document.getElementById("reg-username").value.trim().toLowerCase();
+      const password = document.getElementById("reg-password").value;
+      const namaKontak = document.getElementById("reg-kontak").value.trim();
+      const noWa = document.getElementById("reg-wa").value.trim();
+      const promoInput = document.getElementById("reg-promo").value.trim().toUpperCase();
+
+      if (!/^[a-z0-9_.-]{3,30}$/.test(username)) {
+        showAuthAlert("Username minimal 3 karakter (huruf kecil, angka, titik, atau garis bawah, tanpa spasi).", "error");
+        return;
+      }
+
+      let kodePromoFinal = null;
+      if (promoInput) {
+        const promoCheck = await validatePromoCode(promoInput);
+        if (!promoCheck.valid) {
+          showAuthAlert(promoCheck.pesan, "error");
+          return;
+        }
+        kodePromoFinal = promoCheck.data.kode;
+      }
+
+      btn.disabled = true;
+      btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> Mengirim pendaftaran...`;
+
+      try {
+        const { data: existing } = await sb
+          .from("sekolah_akun")
+          .select("id, npsn, username")
+          .or(`npsn.eq.${npsn},username.eq.${username}`)
+          .limit(1);
+
+        if (existing && existing.length > 0) {
+          showAuthAlert("NPSN atau Username tersebut sudah terdaftar. Silakan login atau gunakan data lain.", "error");
+          btn.disabled = false;
+          btn.innerHTML = `<i class="fa-solid fa-paper-plane"></i> Daftar & Kirim Konfirmasi WA`;
+          return;
+        }
+
+        const passwordHash = await hashPassword(password);
+        const { error: insertErr } = await sb.from("sekolah_akun").insert([{
+          npsn,
+          nama_sekolah: namaSekolah,
+          jenjang,
+          username,
+          password_hash: passwordHash,
+          nama_kontak: namaKontak,
+          no_wa: noWa,
+          kode_promo: kodePromoFinal,
+          status_akun: "PENDING",
+          modul_aktif: []
+        }]);
+
+        if (insertErr) throw insertErr;
+
+        if (kodePromoFinal) {
+          await sb.rpc("increment_promo_usage", { p_kode: kodePromoFinal }).catch(() => {});
+        }
+
+        const pesanWa = encodeURIComponent(
+          `Halo Admin EduMarket.id, saya ingin konfirmasi pendaftaran sekolah:\n` +
+          `• Sekolah: ${namaSekolah} (${jenjang})\n` +
+          `• NPSN: ${npsn}\n` +
+          `• Username: ${username}\n` +
+          `• Penanggung Jawab: ${namaKontak} (${noWa})\n` +
+          `• Kode Promo: ${kodePromoFinal || "-"}\n` +
+          `Mohon persetujuan aktivasi akun di portal.`
+        );
+        const waUrl = `https://wa.me/${ADMIN_WA_NUMBER}?text=${pesanWa}`;
+
+        document.getElementById("form-register").reset();
+        document.getElementById("promo-feedback").textContent = "";
+        switchAuthTab("login");
+        document.getElementById("login-username").value = username;
+
+        showAuthAlert(
+          `Pendaftaran <strong>${namaSekolah}</strong> berhasil dikirim (Status: <strong>MENUNGGU PERSETUJUAN ADMIN</strong>). ` +
+          `Silakan kirim konfirmasi ke WA Admin agar akun segera disetujui:<br>` +
+          `<a href="${waUrl}" target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 mt-2 px-3 py-1.5 rounded-lg bg-emerald-600 text-white font-bold hover:bg-emerald-700">` +
+          `<i class="fa-brands fa-whatsapp"></i> Konfirmasi Sekarang via WhatsApp</a>`,
+          "success"
+        );
+      } catch (err) {
+        showAuthAlert(`Gagal mendaftar: ${err.message}`, "error");
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = `<i class="fa-solid fa-paper-plane"></i> Daftar & Kirim Konfirmasi WA`;
+      }
+    }
+
+    async function handleLogin(e) {
+      e.preventDefault();
+      hideAuthAlert();
+
+      const btn = document.getElementById("btn-login");
+      const username = document.getElementById("login-username").value.trim().toLowerCase();
+      const password = document.getElementById("login-password").value;
+
+      btn.disabled = true;
+      btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> Memeriksa akun...`;
+
+      try {
+        const passwordHash = await hashPassword(password);
+        const { data: akun, error } = await sb
+          .from("sekolah_akun")
+          .select("*")
+          .eq("username", username)
+          .maybeSingle();
+
+        if (error) throw error;
+        if (!akun || akun.password_hash !== passwordHash) {
+          showAuthAlert("Username atau password tidak sesuai.", "error");
+          return;
+        }
+
+        if (akun.status_akun === "PENDING") {
+          const pesanWa = encodeURIComponent(
+            `Halo Admin EduMarket.id, mohon persetujuan aktivasi akun sekolah:\n` +
+            `• Sekolah: ${akun.nama_sekolah}\n• NPSN: ${akun.npsn}\n• Username: ${akun.username}`
+          );
+          showAuthAlert(
+            `Akun <strong>${akun.nama_sekolah}</strong> masih berstatus <strong>MENUNGGU PERSETUJUAN</strong>. ` +
+            `Pastikan Anda sudah mengonfirmasi pendaftaran di WA Admin:<br>` +
+            `<a href="https://wa.me/${ADMIN_WA_NUMBER}?text=${pesanWa}" target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 mt-2 px-3 py-1.5 rounded-lg bg-emerald-600 text-white font-bold">` +
+            `<i class="fa-brands fa-whatsapp"></i> Hubungi Admin via WA</a>`,
+            "warn"
+          );
+          return;
+        }
+
+        if (akun.status_akun !== "AKTIF") {
+          showAuthAlert("Akun sekolah belum aktif atau ditolak. Silakan hubungi Admin EduMarket.id.", "error");
+          return;
+        }
+
+        let promoObj = null;
+        if (akun.kode_promo) {
+          const { data: pData } = await sb
+            .from("kode_promo")
+            .select("kode, keterangan, potongan_persen")
+            .eq("kode", akun.kode_promo)
+            .maybeSingle();
+          promoObj = pData || { kode: akun.kode_promo, potongan_persen: 0, keterangan: "" };
+        }
+
+        localStorage.setItem("EDUMARKET_SESSION", JSON.stringify({
+          npsn: akun.npsn,
+          username: akun.username,
+          nama_sekolah: akun.nama_sekolah,
+          jenjang: akun.jenjang,
+          kode_promo: akun.kode_promo,
+          modul_aktif: akun.modul_aktif || []
+        }));
+
+        openStorefront(akun, promoObj);
+      } catch (err) {
+        showAuthAlert(`Gagal masuk: ${err.message}`, "error");
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = `<i class="fa-solid fa-store"></i> Masuk & Buka Etalase`;
+      }
+    }
+
+    async function openStorefront(akun, promoObj = null) {
+      currentSchool = akun;
+      appliedPromo = promoObj;
+
+      localStorage.setItem("SCHOOL_NPSN", akun.npsn);
+      localStorage.setItem("EDUMARKET_NPSN", akun.npsn);
+      localStorage.setItem("SCHOOL_NAME", akun.nama_sekolah);
+
+      document.getElementById("auth-section").classList.add("hidden");
+      document.getElementById("storefront-section").classList.remove("hidden");
+      document.getElementById("session-bar").classList.remove("hidden");
+      document.getElementById("session-bar").classList.add("flex");
+      document.getElementById("topbar-school-badge").textContent = `${akun.nama_sekolah} (${akun.npsn})`;
+
+      document.getElementById("welcome-school-title").textContent = `Selamat Datang, ${akun.nama_sekolah}`;
+      document.getElementById("welcome-school-meta").textContent =
+        `NPSN: ${akun.npsn} • Jenjang: ${akun.jenjang || "-"} • Username: ${akun.username} • Status: ${akun.status_akun}`;
+
+      const promoBox = document.getElementById("welcome-promo-info");
+      const statusNote = document.getElementById("store-status-note");
+
+      if (promoObj && promoObj.kode) {
+        const isFree = Number(promoObj.potongan_persen) >= 100;
+        promoBox.textContent = isFree
+          ? `Kode ${promoObj.kode} — GRATIS 100%`
+          : `Kode ${promoObj.kode} — Diskon ${promoObj.potongan_persen}%`;
+        statusNote.textContent = isFree
+          ? `Promo aktif (${promoObj.kode}): Tarif produk Rp0 / Gratis.`
+          : `Promo aktif (${promoObj.kode}): Potongan ${promoObj.potongan_persen}% diterapkan.`;
+      } else {
+        promoBox.textContent = "Tidak menggunakan kode promo";
+        statusNote.textContent = "Tarif normal berlaku untuk aktivasi modul baru.";
+      }
+
+      renderEtalase();
+    }
+
+    function hitungHargaPromo(hargaNormal) {
+      if (!appliedPromo) return { hargaAkhir: hargaNormal, isGratis: false };
+      const pct = Number(appliedPromo.potongan_persen || 0);
+      if (pct >= 100) return { hargaAkhir: 0, isGratis: true };
+      const akhir = Math.max(0, Math.round(hargaNormal * (1 - pct / 100)));
+      return { hargaAkhir: akhir, isGratis: akhir === 0 };
+    }
+
+    function renderEtalase() {
+      const grid = document.getElementById("product-grid");
+      const aktifList = Array.isArray(currentSchool.modul_aktif) ? currentSchool.modul_aktif : [];
+
+      grid.innerHTML = ETALASE_PRODUK.map((item) => {
+        const sudahAktif = aktifList.includes(item.kode);
+        const { hargaAkhir, isGratis } = hitungHargaPromo(item.hargaNormal);
+
+        let hargaHtml = `<div class="text-base font-black text-slate-900">${formatRupiah(hargaAkhir)} <span class="text-xs font-medium text-slate-400">/ tahun</span></div>`;
+        if (appliedPromo && hargaAkhir !== item.hargaNormal) {
+          hargaHtml = `
+            <div class="text-xs line-through text-slate-400">${formatRupiah(item.hargaNormal)}</div>
+            <div class="text-base font-black ${isGratis ? "text-emerald-600" : "text-amber-700"}">
+              ${isGratis ? "GRATIS" : formatRupiah(hargaAkhir)}
+              <span class="text-[11px] font-semibold text-slate-500">/ tahun</span>
+            </div>
+          `;
+        }
+
+        let tombolHtml = "";
+        if (!item.tersedia) {
+          tombolHtml = `
+            <button disabled class="w-full py-2.5 rounded-xl bg-slate-200 text-slate-500 font-bold text-xs cursor-not-allowed">
+              Segera Hadir
+            </button>
+          `;
+        } else if (sudahAktif) {
+          const targetUrl = `${item.url}?npsn=${encodeURIComponent(currentSchool.npsn)}`;
+          tombolHtml = `
+            <a href="${targetUrl}" target="_blank" rel="noopener"
+               class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs flex items-center justify-center gap-2 transition shadow">
+              <i class="fa-solid fa-arrow-up-right-from-square"></i> Buka Aplikasi
+            </a>
+          `;
+        } else {
+          tombolHtml = `
+            <button onclick="pilihProduk('${item.kode}', '${item.nama.replace(/'/g, "\\'")}', ${hargaAkhir}, ${isGratis})"
+              class="w-full py-2.5 rounded-xl bg-[#0b3c5d] hover:bg-[#092f49] text-white font-extrabold text-xs flex items-center justify-center gap-2 transition shadow">
+              <i class="fa-solid fa-bolt"></i> ${isGratis ? "Aktifkan Gratis Sekarang" : "Pilih & Aktifkan Produk"}
+            </button>
+          `;
+        }
+
+        return `
+          <article class="bg-white rounded-3xl p-5 border border-slate-200 shadow-sm flex flex-col justify-between gap-4">
+            <div class="space-y-3">
+              <div class="flex items-start justify-between gap-2">
+                <div class="w-11 h-11 rounded-2xl ${item.warna} text-white flex items-center justify-center text-lg shadow">
+                  <i class="fa-solid ${item.ikon}"></i>
+                </div>
+                ${sudahAktif
+                  ? `<span class="text-[11px] font-extrabold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800">AKTIF</span>`
+                  : item.tersedia
+                    ? `<span class="text-[11px] font-extrabold px-2.5 py-1 rounded-full bg-sky-100 text-sky-800">TERSEDIA</span>`
+                    : `<span class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-slate-100 text-slate-500">PERSIAPAN</span>`
+                }
+              </div>
+
+              <div>
+                <h4 class="font-extrabold text-base text-slate-900">${item.nama}</h4>
+                <p class="text-xs text-slate-600 mt-1 leading-relaxed">${item.deskripsi}</p>
+              </div>
+            </div>
+
+            <div class="pt-3 border-t border-slate-100 space-y-3">
+              <div>${hargaHtml}</div>
+              ${tombolHtml}
+            </div>
+          </article>
+        `;
+      }).join("");
+    }
+
+    async function pilihProduk(kodeModul, namaModul, hargaAkhir, isGratis) {
+      if (!currentSchool) return;
+
+      const aktifBaru = Array.from(new Set([...(currentSchool.modul_aktif || []), kodeModul]));
+      const { error } = await sb
+        .from("sekolah_akun")
+        .update({ modul_aktif: aktifBaru })
+        .eq("id", currentSchool.id);
+
+      if (error) {
+        alert("Gagal mengaktifkan produk: " + error.message);
+        return;
+      }
+
+      currentSchool.modul_aktif = aktifBaru;
+      const savedSession = JSON.parse(localStorage.getItem("EDUMARKET_SESSION") || "{}");
+      savedSession.modul_aktif = aktifBaru;
+      localStorage.setItem("EDUMARKET_SESSION", JSON.stringify(savedSession));
+
+      renderEtalase();
+
+      const produk = ETALASE_PRODUK.find((p) => p.kode === kodeModul);
+      const linkModul = produk && produk.url ? `${produk.url}?npsn=${encodeURIComponent(currentSchool.npsn)}` : "";
+
+      if (isGratis) {
+        alert(`Modul "${namaModul}" berhasil diaktifkan GRATIS untuk ${currentSchool.nama_sekolah}.`);
+      } else {
+        const waMsg = encodeURIComponent(
+          `Halo Admin EduMarket.id, sekolah kami (${currentSchool.nama_sekolah} / NPSN ${currentSchool.npsn}) ` +
+          `memilih produk ${namaModul} (${formatRupiah(hargaAkhir)}). Mohon panduan aktivasi/pembayaran.`
+        );
+        const bukaWa = confirm(
+          `Produk "${namaModul}" dipilih (${formatRupiah(hargaAkhir)}).\nKlik OK untuk konfirmasi ke WA Admin sekarang.`
+        );
+        if (bukaWa) {
+          window.open(`https://wa.me/${ADMIN_WA_NUMBER}?text=${waMsg}`, "_blank", "noopener");
+        }
+      }
+
+      if (linkModul && confirm(`Buka halaman ${namaModul} sekarang?`)) {
+        window.open(linkModul, "_blank", "noopener");
+      }
+    }
+
+    function logoutSchool() {
+      localStorage.removeItem("EDUMARKET_SESSION");
+      currentSchool = null;
+      appliedPromo = null;
+      document.getElementById("storefront-section").classList.add("hidden");
+      document.getElementById("session-bar").classList.add("hidden");
+      document.getElementById("session-bar").classList.remove("flex");
+      document.getElementById("auth-section").classList.remove("hidden");
+      switchAuthTab("login");
+    }
+
+    (async function initPortal() {
+      const rawSession = localStorage.getItem("EDUMARKET_SESSION");
+      if (!rawSession) return;
+
+      try {
+        const sess = JSON.parse(rawSession);
+        if (!sess.username) return;
+
+        const { data: akun } = await sb
+          .from("sekolah_akun")
+          .select("*")
+          .eq("username", sess.username)
+          .maybeSingle();
+
+        if (akun && akun.status_akun === "AKTIF") {
+          let promoObj = null;
+          if (akun.kode_promo) {
+            const { data: pData } = await sb
+              .from("kode_promo")
+              .select("kode, keterangan, potongan_persen")
+              .eq("kode", akun.kode_promo)
+              .maybeSingle();
+            promoObj = pData || { kode: akun.kode_promo, potongan_persen: 0, keterangan: "" };
+          }
+          openStorefront(akun, promoObj);
+        } else {
+          logoutSchool();
+        }
+      } catch (_) {}
+    })();
+  </script>
 </body>
 </html>
