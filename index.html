@@ -3,23 +3,21 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>EduMarket.id — Ekosistem Digitalisasi Pendidikan &amp; Layanan Sekolah Terpadu</title>
+  <title>EduMarket.id — Katalog Produk &amp; Ekosistem Digitalisasi Sekolah</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
-  <!-- TOPBAR / NAVBAR -->
+  <!-- NAVBAR -->
   <header class="navbar" id="navbar">
     <div class="container nav-inner">
       <a href="#beranda" class="brand">
-        <div class="brand-mark">
-          <span>E</span>
-        </div>
+        <div class="brand-mark">E</div>
         <div class="brand-text">
           <span class="brand-title">EduMarket<span class="dot">.id</span></span>
-          <span class="brand-sub">Ekosistem Digital Pendidikan</span>
+          <span class="brand-sub">Gerbang Produk Digital Sekolah</span>
         </div>
       </a>
 
@@ -30,472 +28,354 @@
       </button>
 
       <nav class="nav-menu" id="navMenu">
-        <a href="#ekosistem">Ekosistem</a>
-        <a href="#solusi-sekolah">Portal Sekolah</a>
-        <a href="#jenjang">Jenjang</a>
-        <a href="#keunggulan">Keunggulan</a>
-        <a href="#kontak">Konsultasi</a>
-        <div class="nav-cta-group">
-          <a href="https://sekolah.edumarket.id" class="btn btn-primary btn-sm">
-            Masuk Portal Sekolah →
-          </a>
-        </div>
+        <a href="#katalog">Pilih Produk</a>
+        <a href="#jenjang">Lintas Jenjang</a>
+        <a href="#alur">Alur Pesan</a>
+        <a href="https://sekolah.edumarket.id" class="btn btn-outline btn-sm">Portal Sekolah</a>
+        <a href="#pesanan-saya" class="btn btn-primary btn-sm">
+          Keranjang (<span id="navCartCount">0</span>)
+        </a>
       </nav>
     </div>
   </header>
 
-  <!-- HERO SECTION -->
+  <!-- HERO -->
   <section id="beranda" class="hero">
-    <div class="hero-bg-grid"></div>
     <div class="container hero-container">
       <div class="hero-content">
         <div class="hero-badge">
           <span class="pulse-dot"></span>
-          Platform Ekosistem Digital Sekolah Indonesia
+          Katalog Aplikasi &amp; Layanan Digitalisasi Sekolah
         </div>
 
         <h1>
-          Membangun Masa Depan <span class="text-gradient">Digitalisasi Sekolah</span> yang Terintegrasi &amp; Mudah Digunakan
+          Pilih &amp; Susun <span class="text-gradient">Produk Digital Sekolah</span> Sesuai Kebutuhan Anda
         </h1>
 
         <p class="hero-subtitle">
-          <strong>EduMarket.id</strong> menghadirkan solusi perangkat lunak pendidikan berbasis cloud yang ringan, aman, dan selaras dengan struktur kurikulum nasional—mulai dari <strong>Absensi Murid QR Code</strong> hingga <strong>CBT, e-Nilai, PPDB, dan Website Resmi Sekolah (.sch.id)</strong>.
+          <strong>EduMarket.id</strong> adalah gerbang utama pemesanan sistem sekolah—mulai dari <strong>Absensi QR Code, CBT, e-Nilai, PPDB, e-Perpus, Tata Tertib &amp; Pelanggaran Siswa, Sarana Prasarana (Aset), hingga Website &amp; Domain .sch.id</strong>.
         </p>
 
         <div class="hero-buttons">
-          <a href="https://sekolah.edumarket.id" class="btn btn-primary btn-lg">
-            Buka Portal Sekolah (sekolah.edumarket.id)
-          </a>
-          <a href="#ekosistem" class="btn btn-secondary btn-lg">
-            Jelajahi Layanan
-          </a>
+          <a href="#katalog" class="btn btn-primary btn-lg">Pilih Produk Sekolah ↓</a>
+          <a href="https://sekolah.edumarket.id" class="btn btn-secondary btn-lg">Masuk Portal Sekolah</a>
         </div>
 
         <div class="hero-metrics">
           <div class="metric-item">
-            <strong>9 Jenjang</strong>
+            <strong>Modular &amp; Fleksibel</strong>
+            <span>Pesan 1 modul atau paket lengkap</span>
+          </div>
+          <div class="metric-divider"></div>
+          <div class="metric-item">
+            <strong>9 Jenjang Pendidikan</strong>
             <span>PAUD, SD/MI, SMP/MTs, SMA/SMK/MA &amp; PT</span>
           </div>
           <div class="metric-divider"></div>
           <div class="metric-item">
-            <strong>100% Cloud &amp; PWA</strong>
-            <span>Ringan diakses via HP &amp; Laptop Sekolah</span>
-          </div>
-          <div class="metric-divider"></div>
-          <div class="metric-item">
-            <strong>Aktivasi Instan</strong>
-            <span>Daftar sekolah &amp; langsung gunakan fitur</span>
+            <strong>Siap BOS / RKAS</strong>
+            <span>Rincian RAB jelas &amp; terukur</span>
           </div>
         </div>
       </div>
 
-      <!-- VISUAL PREVIEW PANEL -->
-      <div class="hero-visual">
-        <div class="preview-window">
-          <div class="window-bar">
-            <div class="window-dots">
-              <span></span><span></span><span></span>
-            </div>
-            <div class="window-url">https://sekolah.edumarket.id</div>
-          </div>
-
-          <div class="window-body">
-            <div class="preview-header">
-              <div>
-                <span class="mini-tag">Pusat Kendali Sekolah</span>
-                <h3>Portal Digitalisasi Sekolah</h3>
-              </div>
-              <span class="status-chip">Terintegrasi</span>
-            </div>
-
-            <div class="preview-apps">
-              <a href="https://absensi.edumarket.id" class="preview-app-card active">
-                <div class="app-icon blue">QR</div>
-                <div class="app-info">
-                  <strong>Absensi Murid QR Code</strong>
-                  <span>absensi.edumarket.id • Pintu Masuk Harian</span>
-                </div>
-                <span class="arrow">↗</span>
-              </a>
-
-              <a href="https://cbt.edumarket.id" class="preview-app-card">
-                <div class="app-icon indigo">CBT</div>
-                <div class="app-info">
-                  <strong>Ujian Berbasis Komputer</strong>
-                  <span>cbt.edumarket.id • Bank Soal &amp; Anti-Curang</span>
-                </div>
-                <span class="arrow">↗</span>
-              </a>
-
-              <a href="https://nilai.edumarket.id" class="preview-app-card">
-                <div class="app-icon teal">eN</div>
-                <div class="app-info">
-                  <strong>e-Nilai &amp; Akademik</strong>
-                  <span>nilai.edumarket.id • Rekap &amp; Pelaporan</span>
-                </div>
-                <span class="arrow">↗</span>
-              </a>
-
-              <a href="https://ppdb.edumarket.id" class="preview-app-card">
-                <div class="app-icon amber">PPDB</div>
-                <div class="app-info">
-                  <strong>Penerimaan Siswa Baru</strong>
-                  <span>ppdb.edumarket.id • Seleksi &amp; Verifikasi</span>
-                </div>
-                <span class="arrow">↗</span>
-              </a>
-            </div>
-          </div>
+      <div class="hero-summary-card">
+        <span class="mini-tag">Cara Pemesanan Cepat</span>
+        <h3>3 Langkah Memesan di EduMarket.id</h3>
+        <ol class="quick-steps">
+          <li><strong>Centang Produk:</strong> Pilih aplikasi atau layanan yang dibutuhkan sekolah Anda.</li>
+          <li><strong>Cek Ringkasan RAB:</strong> Sistem merangkum pilihan dan estimasi biayanya otomatis.</li>
+          <li><strong>Kirim Pesanan:</strong> Kirim rincian ke WhatsApp pengembang atau lanjut ke Portal Sekolah.</li>
+        </ol>
+        <div class="hero-card-footer">
+          <span>Kontak Langsung: <strong>0852-9887-5399</strong></span>
+          <span class="badge-soft">Ajiardin, S.T., Gr.</span>
         </div>
       </div>
     </div>
   </section>
 
-  <!-- EKOSISTEM LAYANAN -->
-  <section id="ekosistem" class="section">
+  <!-- KATALOG PILIH PRODUK -->
+  <section id="katalog" class="section">
     <div class="container">
       <div class="section-header center">
-        <span class="eyebrow">Ekosistem EduMarket.id</span>
-        <h2>Satu Payung Ekosistem untuk Kebutuhan Sekolah Modern</h2>
+        <span class="eyebrow">Katalog Produk &amp; Modul</span>
+        <h2>Centang Produk yang Ingin Dipesan Sekolah Anda</h2>
         <p>
-          Setiap layanan dirancang modular agar ringan dibuka dari perangkat apa pun namun tetap terhubung dalam satu identitas sekolah.
+          Anda bisa memilih satu atau beberapa aplikasi sekaligus. Ringkasan pilihan dan estimasi biaya akan otomatis muncul di bagian pemesanan di bawah.
         </p>
       </div>
 
-      <div class="ecosystem-grid">
-        <article class="eco-card highlight">
-          <div class="eco-top">
-            <span class="eco-badge primary">Portal Utama</span>
-            <span class="eco-domain">sekolah.edumarket.id</span>
-          </div>
-          <h3>Portal Sekolah Terpadu</h3>
-          <p>
-            Gerbang pendaftaran akun sekolah, manajemen profil jenjang pendidikan, serta pusat akses menuju seluruh aplikasi operasional sekolah dalam satu akun.
-          </p>
-          <a href="https://sekolah.edumarket.id" class="eco-link">Akses Portal Sekolah →</a>
-        </article>
+      <div class="filter-bar" id="filterBar">
+        <button type="button" class="filter-btn active" data-filter="all">Semua Produk</button>
+        <button type="button" class="filter-btn" data-filter="akademik">Absensi, CBT &amp; Nilai</button>
+        <button type="button" class="filter-btn" data-filter="manajemen">Perpus, Tatib, Sarpras &amp; PPDB</button>
+        <button type="button" class="filter-btn" data-filter="web">Website &amp; Domain .sch.id</button>
+      </div>
 
-        <article class="eco-card">
-          <div class="eco-top">
-            <span class="eco-badge">Modul Harian</span>
-            <span class="eco-domain">absensi.edumarket.id</span>
+      <div class="catalog-grid" id="catalogGrid">
+        <!-- 1. Absensi Murid QR Code -->
+        <article class="product-card" data-category="akademik" data-id="absensi_qr" data-name="Absensi Murid (QR Code)" data-price="300000" data-unit="/tahun">
+          <div class="card-top">
+            <span class="prod-badge blue">Akademik &amp; Harian</span>
+            <span class="prod-price">Rp 300.000<small>/tahun</small></span>
           </div>
           <h3>Absensi Murid (QR Code)</h3>
-          <p>
-            Pencatatan kehadiran harian berbasis kartu QR siswa dengan pemindaian cepat lewat kamera HP/laptop serta rekap kehadiran otomatis per kelas.
-          </p>
-          <a href="https://absensi.edumarket.id" class="eco-link">Buka Absensi QR →</a>
-        </article>
-
-        <article class="eco-card">
-          <div class="eco-top">
-            <span class="eco-badge">Modul Evaluasi</span>
-            <span class="eco-domain">cbt.edumarket.id</span>
+          <p>Pencatatan kehadiran harian siswa berbasis QR Code, cetak kartu QR, scan cepat via kamera HP/laptop, dan rekap kehadiran per kelas.</p>
+          <div class="card-bottom">
+            <span class="sub-info">absensi.edumarket.id</span>
+            <label class="select-toggle">
+              <input type="checkbox" class="product-checkbox" />
+              <span>Pilih Produk</span>
+            </label>
           </div>
-          <h3>Ujian Berbasis Komputer (CBT)</h3>
-          <p>
-            Penyelenggaraan asesmen sumatif, ulangan harian, dan try out dengan bank soal bergambar, pengacakan soal, serta koreksi nilai otomatis.
-          </p>
-          <a href="https://cbt.edumarket.id" class="eco-link">Buka Aplikasi CBT →</a>
         </article>
 
-        <article class="eco-card">
-          <div class="eco-top">
-            <span class="eco-badge">Modul Penilaian</span>
-            <span class="eco-domain">nilai.edumarket.id</span>
+        <!-- 2. CBT -->
+        <article class="product-card" data-category="akademik" data-id="cbt" data-name="Ujian Berbasis Komputer (CBT)" data-price="350000" data-unit="/tahun">
+          <div class="card-top">
+            <span class="prod-badge indigo">Penilaian &amp; Ujian</span>
+            <span class="prod-price">Rp 350.000<small>/tahun</small></span>
           </div>
-          <h3>e-Nilai Akademik</h3>
-          <p>
-            Pengolahan nilai formatif dan sumatif guru yang terstruktur sesuai kelompok mata pelajaran dan aturan kurikulum pada masing-masing jenjang.
-          </p>
-          <a href="https://nilai.edumarket.id" class="eco-link">Buka e-Nilai →</a>
+          <h3>CBT (Ujian Berbasis Komputer)</h3>
+          <p>Bank soal bergambar, pengacakan soal &amp; opsi, pengamanan layar penuh/anti-curang, koreksi otomatis, dan rekap hasil ujian.</p>
+          <div class="card-bottom">
+            <span class="sub-info">cbt.edumarket.id</span>
+            <label class="select-toggle">
+              <input type="checkbox" class="product-checkbox" />
+              <span>Pilih Produk</span>
+            </label>
+          </div>
         </article>
 
-        <article class="eco-card">
-          <div class="eco-top">
-            <span class="eco-badge">Modul Penerimaan</span>
-            <span class="eco-domain">ppdb.edumarket.id</span>
+        <!-- 3. e-Nilai -->
+        <article class="product-card" data-category="akademik" data-id="e_nilai" data-name="e-Nilai Akademik" data-price="250000" data-unit="/tahun">
+          <div class="card-top">
+            <span class="prod-badge teal">Rekap Nilai</span>
+            <span class="prod-price">Rp 250.000<small>/tahun</small></span>
+          </div>
+          <h3>e-Nilai</h3>
+          <p>Pengolahan nilai formatif dan sumatif guru sesuai kelompok mata pelajaran dan struktur kurikulum masing-masing jenjang.</p>
+          <div class="card-bottom">
+            <span class="sub-info">nilai.edumarket.id</span>
+            <label class="select-toggle">
+              <input type="checkbox" class="product-checkbox" />
+              <span>Pilih Produk</span>
+            </label>
+          </div>
+        </article>
+
+        <!-- 4. PPDB Online -->
+        <article class="product-card" data-category="manajemen" data-id="ppdb" data-name="PPDB Online" data-price="250000" data-unit="/tahun">
+          <div class="card-top">
+            <span class="prod-badge amber">Penerimaan Siswa</span>
+            <span class="prod-price">Rp 250.000<small>/tahun</small></span>
           </div>
           <h3>PPDB Online</h3>
-          <p>
-            Sistem penerimaan peserta didik baru secara daring mulai dari pendaftaran mandiri, unggah berkas, verifikasi panitia, hingga penetapan hasil seleksi.
-          </p>
-          <a href="https://ppdb.edumarket.id" class="eco-link">Buka PPDB Online →</a>
+          <p>Pendaftaran calon peserta didik baru secara daring, verifikasi berkas oleh panitia, pengumuman hasil, hingga migrasi data siswa diterima.</p>
+          <div class="card-bottom">
+            <span class="sub-info">ppdb.edumarket.id</span>
+            <label class="select-toggle">
+              <input type="checkbox" class="product-checkbox" />
+              <span>Pilih Produk</span>
+            </label>
+          </div>
         </article>
 
-        <article class="eco-card custom">
-          <div class="eco-top">
-            <span class="eco-badge">Jasa Website &amp; Domain</span>
-            <span class="eco-domain">namasekolah.sch.id</span>
+        <!-- 5. e-Perpus / Perpustakaan Digital -->
+        <article class="product-card" data-category="manajemen" data-id="e_perpus" data-name="Perpustakaan Digital / e-Perpus" data-price="250000" data-unit="/tahun">
+          <div class="card-top">
+            <span class="prod-badge teal">Literasi Sekolah</span>
+            <span class="prod-price">Rp 250.000<small>/tahun</small></span>
           </div>
-          <h3>Website Sekolah &amp; Domain .sch.id</h3>
-          <p>
-            Jasa pembuatan website resmi sekolah yang rapi dan responsif, lengkap dengan pendampingan pemesanan serta konfigurasi domain resmi <strong>.sch.id</strong>.
-          </p>
-          <button type="button" class="eco-link btn-link-rab" id="openRabBtn">
-            Lihat Rincian RAB &amp; Paket Harga →
-          </button>
+          <h3>Perpustakaan Digital (e-Perpus)</h3>
+          <p>Katalog koleksi buku &amp; bahan bacaan digital sekolah, pencatatan peminjaman/pengembalian, serta pemantauan aktivitas baca siswa.</p>
+          <div class="card-bottom">
+            <span class="sub-info">e-Perpus Sekolah</span>
+            <label class="select-toggle">
+              <input type="checkbox" class="product-checkbox" />
+              <span>Pilih Produk</span>
+            </label>
+          </div>
+        </article>
+
+        <!-- 6. Tata Tertib & Pelanggaran Siswa -->
+        <article class="product-card" data-category="manajemen" data-id="tata_tertib" data-name="Aplikasi Tata Tertib & Pelanggaran Siswa" data-price="250000" data-unit="/tahun">
+          <div class="card-top">
+            <span class="prod-badge rose">Kesiswaan &amp; Disiplin</span>
+            <span class="prod-price">Rp 250.000<small>/tahun</small></span>
+          </div>
+          <h3>Tata Tertib &amp; Pelanggaran Siswa</h3>
+          <p>Pencatatan pelanggaran tata tertib siswa, poin/tindak lanjut pembinaan, rekap per kelas/jurusan, serta pelaporan kesiswaan yang tertib.</p>
+          <div class="card-bottom">
+            <span class="sub-info">Kesiswaan &amp; BK</span>
+            <label class="select-toggle">
+              <input type="checkbox" class="product-checkbox" />
+              <span>Pilih Produk</span>
+            </label>
+          </div>
+        </article>
+
+        <!-- 7. Sarana Prasarana / Aset Sekolah -->
+        <article class="product-card" data-category="manajemen" data-id="sarpras" data-name="Aplikasi Sarana & Prasarana (Aset Sekolah)" data-price="250000" data-unit="/tahun">
+          <div class="card-top">
+            <span class="prod-badge indigo">Aset &amp; Inventaris</span>
+            <span class="prod-price">Rp 250.000<small>/tahun</small></span>
+          </div>
+          <h3>Sarana &amp; Prasarana (Aset Sekolah)</h3>
+          <p>Pendataan ruangan, laboratorium, bengkel/RPS, dan inventaris barang/peralatan sekolah beserta kondisi aset dan rekap laporan sarpras.</p>
+          <div class="card-bottom">
+            <span class="sub-info">Inventaris &amp; Ruangan</span>
+            <label class="select-toggle">
+              <input type="checkbox" class="product-checkbox" />
+              <span>Pilih Produk</span>
+            </label>
+          </div>
+        </article>
+
+        <!-- 8. Jasa Domain Resmi .sch.id -->
+        <article class="product-card" data-category="web" data-id="domain_sch_id" data-name="Jasa Domain Resmi .sch.id" data-price="200000" data-unit="/tahun">
+          <div class="card-top">
+            <span class="prod-badge blue">Domain Sekolah</span>
+            <span class="prod-price">Rp 200.000<small>/tahun</small></span>
+          </div>
+          <h3>Jasa Domain Resmi <code>.sch.id</code></h3>
+          <p>Pendaftaran nama domain resmi <code>namasekolah.sch.id</code> (modal domain ±Rp60.000 + jasa berkas &amp; setting DNS/HTTPS).</p>
+          <div class="card-bottom">
+            <span class="sub-info">namasekolah.sch.id</span>
+            <label class="select-toggle">
+              <input type="checkbox" class="product-checkbox" />
+              <span>Pilih Produk</span>
+            </label>
+          </div>
+        </article>
+
+        <!-- 9. Jasa Pembuatan Website Sekolah -->
+        <article class="product-card" data-category="web" data-id="web_sekolah" data-name="Jasa Pembuatan Website Profil Sekolah" data-price="550000" data-unit=" setup">
+          <div class="card-top">
+            <span class="prod-badge amber">Profil Web Sekolah</span>
+            <span class="prod-price">Rp 550.000<small> setup</small></span>
+          </div>
+          <h3>Pembuatan Website Sekolah</h3>
+          <p>Desain &amp; bangun website profil sekolah modern (sambutan kepala sekolah, profil, jurusan/program, berita, galeri &amp; kontak).</p>
+          <div class="card-bottom">
+            <span class="sub-info">Web Profil Sekolah</span>
+            <label class="select-toggle">
+              <input type="checkbox" class="product-checkbox" />
+              <span>Pilih Produk</span>
+            </label>
+          </div>
         </article>
       </div>
     </div>
   </section>
 
-  <!-- CTA BANNER KE PORTAL SEKOLAH -->
-  <section id="solusi-sekolah" class="section section-dark">
-    <div class="container cta-box">
-      <div class="cta-text">
-        <span class="eyebrow light">Siap Digunakan Sekarang</span>
-        <h2>Daftarkan Sekolah Anda di Portal Sekolah &amp; Langsung Aktif</h2>
-        <p>
-          Cukup buat satu akun sekolah di <strong>sekolah.edumarket.id</strong> menggunakan NPSN dan profil jenjang sekolah Anda—seluruh fitur langsung terbuka tanpa proses menunggu yang rumit.
+  <!-- PANEL RINGKASAN PESANAN & FORM ORDER -->
+  <section id="pesanan-saya" class="section section-soft">
+    <div class="container order-grid">
+      <div class="summary-card">
+        <span class="eyebrow">Ringkasan Pilihan Produk</span>
+        <h3>Daftar Pesanan &amp; Estimasi RAB</h3>
+        <p class="muted-sm">Produk yang Anda centang di atas otomatis tampil di sini.</p>
+
+        <ul id="selectedItemsList" class="selected-list">
+          <li class="empty-state">Belum ada produk yang dipilih. Silakan centang minimal satu produk di katalog atas.</li>
+        </ul>
+
+        <div class="custom-request-box">
+          <label for="customProductNote">Kebutuhan Modul / Fitur Tambahan Lainnya (Opsional)</label>
+          <input type="text" id="customProductNote" placeholder="Contoh: Modul BK, jadwal pelajaran, arsip surat, atau fitur khusus..." />
+        </div>
+
+        <div class="total-row">
+          <span>Estimasi Total Awal</span>
+          <strong id="totalEstimate">Rp 0</strong>
+        </div>
+        <p class="rab-disclaimer">
+          *Estimasi awal bersifat indikatif untuk penyusunan RAB/RKAS sekolah dan dapat disesuaikan dengan kesepakatan cakupan fitur &amp; kebutuhan pendampingan.
         </p>
       </div>
-      <div class="cta-actions">
-        <a href="https://sekolah.edumarket.id" class="btn btn-white btn-lg">
-          Daftar / Login Sekolah
+
+      <form id="orderForm" class="order-form-card">
+        <span class="eyebrow">Form Pemesanan Sekolah</span>
+        <h3>Kirim Rincian Pesanan</h3>
+
+        <label for="orderSchoolName">Nama Sekolah / Lembaga</label>
+        <input type="text" id="orderSchoolName" placeholder="Contoh: SMKN 1 Wakatobi" required />
+
+        <label for="orderJenjang">Jenjang Pendidikan</label>
+        <select id="orderJenjang" required>
+          <option value="">-- Pilih Jenjang --</option>
+          <option value="PAUD">PAUD</option>
+          <option value="SD">SD</option>
+          <option value="MI">MI</option>
+          <option value="SMP">SMP</option>
+          <option value="MTs">MTs</option>
+          <option value="SMA">SMA</option>
+          <option value="SMK">SMK</option>
+          <option value="MA">MA</option>
+          <option value="PT">Perguruan Tinggi (PT)</option>
+        </select>
+
+        <label for="orderPic">Nama Pemesan / Operator / Kepala Sekolah</label>
+        <input type="text" id="orderPic" placeholder="Contoh: Ajiardin, S.T., Gr." required />
+
+        <label for="orderWa">Nomor WhatsApp Aktif</label>
+        <input type="tel" id="orderWa" placeholder="Contoh: 085298875399" required />
+
+        <button type="submit" class="btn btn-primary btn-full">
+          Pesan via WhatsApp (0852-9887-5399) →
+        </button>
+
+        <a href="https://sekolah.edumarket.id" class="btn btn-secondary btn-full">
+          Atau Langsung Daftar / Masuk di Portal Sekolah
         </a>
-      </div>
+      </form>
     </div>
   </section>
 
   <!-- DUKUNGAN LINTAS JENJANG -->
-  <section id="jenjang" class="section section-soft">
+  <section id="jenjang" class="section">
     <div class="container">
       <div class="section-header center">
-        <span class="eyebrow">Adaptif Lintas Jenjang</span>
-        <h2>Dirancang Mengikuti Struktur Kurikulum Setiap Jenjang</h2>
-        <p>
-          Setiap jenjang memiliki karakteristik rombel, mata pelajaran, dan pelaporan yang berbeda—EduMarket.id memisahkannya secara rapi agar tepat guna.
-        </p>
+        <span class="eyebrow">Dukungan Lintas Jenjang</span>
+        <h2>Menyesuaikan Profil &amp; Struktur Tiap Jenjang</h2>
       </div>
 
       <div class="jenjang-grid">
         <div class="jenjang-item">
           <div class="jenjang-tag">PAUD • SD • MI</div>
-          <h3>Pendidikan Anak Usia Dini &amp; Dasar</h3>
-          <p>Mendukung pencatatan kehadiran harian, struktur kelas I–VI, serta pemetaan mata pelajaran keagamaan khusus Madrasah Ibtidaiyah (MI).</p>
+          <h3>Jenjang Dasar &amp; Madrasah Ibtidaiyah</h3>
+          <p>Menyesuaikan struktur kelas awal hingga kelas VI serta kelompok mata pelajaran keagamaan khusus MI.</p>
         </div>
-
         <div class="jenjang-item">
           <div class="jenjang-tag">SMP • MTs</div>
-          <h3>Pendidikan Menengah Pertama</h3>
-          <p>Pengelolaan rombel kelas VII–IX per bidang studi beserta dukungan penuh kelompok mata pelajaran khas Madrasah Tsanawiyah (MTs).</p>
+          <h3>Jenjang Menengah Pertama &amp; MTs</h3>
+          <p>Mendukung rombel kelas VII–IX per bidang studi dan mata pelajaran khas Madrasah Tsanawiyah.</p>
         </div>
-
         <div class="jenjang-item">
           <div class="jenjang-tag">SMA • SMK • MA • PT</div>
-          <h3>Menengah Atas, Kejuruan &amp; Tinggi</h3>
-          <p>Pemisahan profil antara SMA/MA (Fase E/F &amp; mapel pilihan), SMK (Konsentrasi Keahlian, mapel kejuruan &amp; PKL), serta Perguruan Tinggi.</p>
+          <h3>Menengah Atas, Kejuruan &amp; Perguruan Tinggi</h3>
+          <p>Membedakan struktur SMA/MA, jurusan/konsentrasi keahlian &amp; PKL SMK, serta kebutuhan Perguruan Tinggi.</p>
         </div>
       </div>
     </div>
   </section>
-
-  <!-- KEUNGGULAN -->
-  <section id="keunggulan" class="section">
-    <div class="container">
-      <div class="section-header">
-        <span class="eyebrow">Mengapa EduMarket.id</span>
-        <h2>Dibangun dari Praktik Nyata Manajemen Operasional Sekolah</h2>
-      </div>
-
-      <div class="feature-grid">
-        <div class="feature-card">
-          <div class="feature-num">01</div>
-          <h3>Ringan &amp; Tanpa Infrastruktur Server Mahal</h3>
-          <p>Sekolah tidak perlu membeli komputer server fisik atau membayar biaya pemeliharaan rumit. Cukup gunakan koneksi internet standar dan peramban modern.</p>
-        </div>
-
-        <div class="feature-card">
-          <div class="feature-num">02</div>
-          <h3>Satu Identitas untuk Semua Aplikasi</h3>
-          <p>Data sekolah, kop surat, logo, dan struktur jenjang yang didaftarkan sekali di portal induk otomatis dikenali oleh aplikasi absensi, CBT, dan modul lainnya.</p>
-        </div>
-
-        <div class="feature-card">
-          <div class="feature-num">03</div>
-          <h3>Dukungan Teknis Langsung dari Praktisi Pendidikan</h3>
-          <p>Dikembangkan dengan memahami alur kerja kepala sekolah, wakasek kurikulum, wali kelas, dan operator sekolah di lapangan.</p>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- KONTAK / KONSULTASI -->
-  <section id="kontak" class="section section-soft">
-    <div class="container contact-grid">
-      <div class="contact-info">
-        <span class="eyebrow">Hubungi Pengembang</span>
-        <h2>Butuh Bantuan Penerapan di Sekolah Anda?</h2>
-        <p>
-          Tim EduMarket.id siap mendampingi sekolah Anda mulai dari pendaftaran akun, pemesanan domain .sch.id, pembuatan website sekolah, hingga pelatihan singkat bagi operator dan guru.
-        </p>
-        <div class="contact-details">
-          <div><strong>Pengembang:</strong> Ajiardin, S.T., Gr.</div>
-          <div><strong>WhatsApp / Telepon:</strong> 0852-9887-5399</div>
-          <div><strong>Portal Utama:</strong> sekolah.edumarket.id</div>
-        </div>
-      </div>
-
-      <form id="quickContactForm" class="contact-form">
-        <h3>Kirim Pesan Cepat ke WhatsApp</h3>
-        <label for="senderName">Nama &amp; Jabatan</label>
-        <input type="text" id="senderName" placeholder="Contoh: Drs. Ahmad (Kepala Sekolah)" required />
-
-        <label for="schoolName">Nama Sekolah &amp; Kabupaten/Kota</label>
-        <input type="text" id="schoolName" placeholder="Contoh: SMAN 1 Wangi-Wangi" required />
-
-        <label for="topicSelect">Topik Konsultasi</label>
-        <select id="topicSelect">
-          <option value="Pendaftaran & Aktivasi Portal Sekolah">Pendaftaran &amp; Aktivasi Portal Sekolah</option>
-          <option value="Jasa Website Sekolah & Domain .sch.id">Jasa Website Sekolah &amp; Domain .sch.id</option>
-          <option value="Penerapan Absensi Murid QR Code">Penerapan Absensi Murid QR Code</option>
-          <option value="Pelaksanaan Ujian CBT Sekolah">Pelaksanaan Ujian CBT Sekolah</option>
-          <option value="Bundling Website .sch.id + Sistem Sekolah">Bundling Website .sch.id + Sistem Sekolah</option>
-        </select>
-
-        <button type="submit" class="btn btn-primary btn-full">
-          Mulai Chat WhatsApp
-        </button>
-      </form>
-    </div>
-  </section>
-
-  <!-- MODAL RAB LAYANAN WEBSITE & DOMAIN .SCH.ID -->
-  <div id="rabModal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="rabModalTitle">
-    <div class="modal-box">
-      <div class="modal-header">
-        <div>
-          <span class="eyebrow">Estimasi Anggaran &amp; Paket Layanan</span>
-          <h3 id="rabModalTitle">Rincian RAB Website Sekolah, Domain .sch.id &amp; Sistem</h3>
-        </div>
-        <button type="button" id="closeRabBtn" class="modal-close" aria-label="Tutup">&times;</button>
-      </div>
-
-      <div class="modal-body">
-        <p class="modal-intro">
-          Struktur biaya disusun transparan dan ramah untuk perencanaan anggaran operasional sekolah (BOS/RKAS) tanpa biaya sewa server bulanan yang membebani.
-        </p>
-
-        <div class="table-responsive">
-          <table class="rab-table">
-            <thead>
-              <tr>
-                <th>No</th>
-                <th>Paket / Item Layanan</th>
-                <th>Rincian Fasilitas &amp; Pekerjaan</th>
-                <th>Biaya Tahun Ke-1</th>
-                <th>Perpanjangan / Thn</th>
-                <th>Aksi</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td>1</td>
-                <td><strong>Jasa Domain Resmi <code>.sch.id</code></strong></td>
-                <td>
-                  <ul>
-                    <li>Pendaftaran domain <code>namasekolah.sch.id</code> (1 tahun)</li>
-                    <li>Pendampingan kelengkapan berkas syarat <code>.sch.id</code></li>
-                    <li>Konfigurasi DNS &amp; aktivasi sertifikat keamanan HTTPS/SSL</li>
-                  </ul>
-                </td>
-                <td class="price">Rp 200.000</td>
-                <td class="price">Rp 150.000</td>
-                <td>
-                  <button type="button" class="btn btn-primary btn-xs pilih-paket-btn" data-paket="Paket 1: Jasa Domain Resmi .sch.id (Rp 200.000)">
-                    Pilih
-                  </button>
-                </td>
-              </tr>
-
-              <tr class="row-highlight">
-                <td>2</td>
-                <td>
-                  <strong>Website Profil Sekolah + Domain <code>.sch.id</code></strong>
-                  <span class="tag-populer">Paling Diminati</span>
-                </td>
-                <td>
-                  <ul>
-                    <li>Termasuk pendaftaran domain resmi <code>.sch.id</code> (1 tahun)</li>
-                    <li>Desain website sekolah modern &amp; responsif (HP &amp; Laptop)</li>
-                    <li>Halaman Beranda, Profil, Visi-Misi, Jurusan/Program, Galeri &amp; Kontak</li>
-                    <li>Input konten awal &amp; panduan pengelolaan untuk operator sekolah</li>
-                  </ul>
-                </td>
-                <td class="price">Rp 750.000</td>
-                <td class="price">Rp 250.000</td>
-                <td>
-                  <button type="button" class="btn btn-primary btn-xs pilih-paket-btn" data-paket="Paket 2: Website Profil Sekolah + Domain .sch.id (Rp 750.000)">
-                    Pilih
-                  </button>
-                </td>
-              </tr>
-
-              <tr>
-                <td>3</td>
-                <td><strong>Bundling Lengkap (Website <code>.sch.id</code> + Sistem Sekolah)</strong></td>
-                <td>
-                  <ul>
-                    <li>Website Profil Sekolah + Domain resmi <code>.sch.id</code></li>
-                    <li>Integrasi Portal Sekolah (<strong>Absensi Murid QR Code, CBT, e-Nilai &amp; PPDB</strong>)</li>
-                    <li>Kustomisasi identitas, logo &amp; kop surat resmi sekolah</li>
-                    <li>Dukungan teknis &amp; pendampingan operator sepanjang tahun ajaran</li>
-                  </ul>
-                </td>
-                <td class="price">Rp 1.200.000</td>
-                <td class="price">Rp 600.000</td>
-                <td>
-                  <button type="button" class="btn btn-primary btn-xs pilih-paket-btn" data-paket="Paket 3: Bundling Website .sch.id + Sistem Sekolah Terpadu (Rp 1.200.000)">
-                    Pilih
-                  </button>
-                </td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-
-        <div class="rab-note">
-          <strong>Catatan Administrasi Sekolah:</strong>
-          <ul>
-            <li>Dokumen penawaran resmi / rincian RAB berkop dapat diterbitkan sesuai kebutuhan SPJ / RKAS sekolah.</li>
-            <li>Pendaftaran domain <code>.sch.id</code> memerlukan surat permohonan/kuasa kepala sekolah, SK pendirian/izin operasional sekolah, dan KTP penanggung jawab.</li>
-          </ul>
-        </div>
-      </div>
-    </div>
-  </div>
 
   <!-- FOOTER -->
   <footer class="footer">
-    <div class="container footer-top">
-      <div class="footer-brand">
+    <div class="container footer-inner">
+      <div>
         <div class="brand-title light">EduMarket<span class="dot">.id</span></div>
-        <p>Ekosistem Digitalisasi Pendidikan &amp; Layanan Aplikasi Sekolah Terpadu.</p>
+        <p>Gerbang Produk &amp; Ekosistem Digitalisasi Sekolah • Dikembangkan oleh Ajiardin, S.T., Gr.</p>
       </div>
-
-      <div class="footer-cols">
-        <div>
-          <h4>Platform</h4>
-          <a href="https://sekolah.edumarket.id">Portal Sekolah</a>
-          <a href="https://absensi.edumarket.id">Absensi QR Code</a>
-          <a href="https://cbt.edumarket.id">CBT Ujian</a>
-          <a href="https://nilai.edumarket.id">e-Nilai</a>
-          <a href="https://ppdb.edumarket.id">PPDB Online</a>
-        </div>
-        <div>
-          <h4>Navigasi</h4>
-          <a href="#beranda">Beranda</a>
-          <a href="#ekosistem">Ekosistem</a>
-          <a href="#jenjang">Dukungan Jenjang</a>
-          <a href="#kontak">Kontak</a>
-        </div>
+      <div class="footer-links">
+        <a href="https://sekolah.edumarket.id">Portal Sekolah</a>
+        <a href="https://absensi.edumarket.id">Absensi QR</a>
+        <a href="https://cbt.edumarket.id">CBT</a>
+        <a href="https://nilai.edumarket.id">e-Nilai</a>
+        <a href="https://ppdb.edumarket.id">PPDB</a>
       </div>
-    </div>
-
-    <div class="container footer-bottom">
-      <span>© 2026 EduMarket.id — Dikembangkan oleh Ajiardin, S.T., Gr.</span>
-      <span>Kontak Layanan: 0852-9887-5399</span>
     </div>
   </footer>
 
