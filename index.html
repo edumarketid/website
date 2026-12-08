@@ -10,6 +10,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="style.css" />
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body>
   <!-- NAVBAR -->
@@ -33,7 +34,7 @@
         <a href="#katalog">Pilih Produk</a>
         <a href="#jenjang">Lintas Jenjang</a>
         <a href="#pesanan-saya">Estimasi RAB</a>
-        <a href="https://sekolah.edumarket.id" class="btn btn-outline btn-sm">Portal Sekolah</a>
+        <button type="button" class="btn btn-outline btn-sm" id="openPortalBtn">Portal Sekolah</button>
         <a href="#pesanan-saya" class="btn btn-primary btn-sm">
           Keranjang (<span id="navCartCount">0</span>)
         </a>
@@ -55,12 +56,12 @@
         </h1>
 
         <p class="hero-subtitle">
-          <strong>EduMarket.id</strong> adalah gerbang utama pemesanan sistem sekolah—mulai dari <strong>Absensi QR Code, CBT, e-Nilai, PPDB, e-Perpus, Tata Tertib &amp; Pelanggaran Siswa, Sarana Prasarana (Aset), hingga Website &amp; Domain .sch.id</strong>.
+          <strong>EduMarket.id</strong> adalah gerbang utama pemesanan dan akses sistem sekolah—mulai dari <strong>Absensi QR Code, CBT, e-Nilai, PPDB, e-Perpus, Tata Tertib &amp; Pelanggaran Siswa, Sarana Prasarana (Aset), hingga Website &amp; Domain .sch.id</strong>.
         </p>
 
         <div class="hero-buttons">
           <a href="#katalog" class="btn btn-primary btn-lg">Pilih Produk Sekolah ↓</a>
-          <a href="https://sekolah.edumarket.id" class="btn btn-secondary btn-lg">Masuk Portal Sekolah</a>
+          <button type="button" class="btn btn-secondary btn-lg" id="heroPortalBtn">Daftar / Masuk Portal Sekolah</button>
         </div>
 
         <div class="hero-metrics">
@@ -87,7 +88,7 @@
         <ol class="quick-steps">
           <li><strong>Centang Produk:</strong> Pilih aplikasi atau layanan yang dibutuhkan sekolah Anda.</li>
           <li><strong>Cek Ringkasan RAB:</strong> Sistem merangkum pilihan dan estimasi biayanya otomatis.</li>
-          <li><strong>Kirim Pesanan:</strong> Kirim rincian ke WhatsApp pengembang atau lanjut ke Portal Sekolah.</li>
+          <li><strong>Kirim Pesanan:</strong> Kirim rincian ke WhatsApp pengembang atau aktifkan akun sekolah.</li>
         </ol>
         <div class="hero-card-footer">
           <span>Kontak Langsung: <strong>0852-9887-5399</strong></span>
@@ -116,7 +117,6 @@
       </div>
 
       <div class="catalog-grid" id="catalogGrid">
-        <!-- 1. Absensi Murid QR Code -->
         <article class="product-card" data-category="akademik" data-id="absensi_qr" data-name="Absensi Murid (QR Code)" data-price="300000" data-unit="/tahun">
           <div class="card-top">
             <span class="prod-badge blue">Akademik &amp; Harian</span>
@@ -133,7 +133,6 @@
           </div>
         </article>
 
-        <!-- 2. CBT -->
         <article class="product-card" data-category="akademik" data-id="cbt" data-name="Ujian Berbasis Komputer (CBT)" data-price="350000" data-unit="/tahun">
           <div class="card-top">
             <span class="prod-badge indigo">Penilaian &amp; Ujian</span>
@@ -150,7 +149,6 @@
           </div>
         </article>
 
-        <!-- 3. e-Nilai -->
         <article class="product-card" data-category="akademik" data-id="e_nilai" data-name="e-Nilai Akademik" data-price="250000" data-unit="/tahun">
           <div class="card-top">
             <span class="prod-badge teal">Rekap Nilai</span>
@@ -167,7 +165,6 @@
           </div>
         </article>
 
-        <!-- 4. PPDB Online -->
         <article class="product-card" data-category="manajemen" data-id="ppdb" data-name="PPDB Online" data-price="250000" data-unit="/tahun">
           <div class="card-top">
             <span class="prod-badge amber">Penerimaan Siswa</span>
@@ -184,7 +181,6 @@
           </div>
         </article>
 
-        <!-- 5. e-Perpus / Perpustakaan Digital -->
         <article class="product-card" data-category="manajemen" data-id="e_perpus" data-name="Perpustakaan Digital / e-Perpus" data-price="250000" data-unit="/tahun">
           <div class="card-top">
             <span class="prod-badge teal">Literasi Sekolah</span>
@@ -201,7 +197,6 @@
           </div>
         </article>
 
-        <!-- 6. Tata Tertib & Pelanggaran Siswa -->
         <article class="product-card" data-category="manajemen" data-id="tata_tertib" data-name="Aplikasi Tata Tertib & Pelanggaran Siswa" data-price="250000" data-unit="/tahun">
           <div class="card-top">
             <span class="prod-badge rose">Kesiswaan &amp; Disiplin</span>
@@ -218,7 +213,6 @@
           </div>
         </article>
 
-        <!-- 7. Sarana Prasarana / Aset Sekolah -->
         <article class="product-card" data-category="manajemen" data-id="sarpras" data-name="Aplikasi Sarana & Prasarana (Aset Sekolah)" data-price="250000" data-unit="/tahun">
           <div class="card-top">
             <span class="prod-badge indigo">Aset &amp; Inventaris</span>
@@ -235,7 +229,6 @@
           </div>
         </article>
 
-        <!-- 8. Jasa Domain Resmi .sch.id -->
         <article class="product-card" data-category="web" data-id="domain_sch_id" data-name="Jasa Domain Resmi .sch.id" data-price="200000" data-unit="/tahun">
           <div class="card-top">
             <span class="prod-badge blue">Domain Sekolah</span>
@@ -252,7 +245,6 @@
           </div>
         </article>
 
-        <!-- 9. Jasa Pembuatan Website Sekolah -->
         <article class="product-card" data-category="web" data-id="web_sekolah" data-name="Jasa Pembuatan Website Profil Sekolah" data-price="550000" data-unit=" setup">
           <div class="card-top">
             <span class="prod-badge amber">Profil Web Sekolah</span>
@@ -329,9 +321,9 @@
           Pesan via WhatsApp (0852-9887-5399) →
         </button>
 
-        <a href="https://sekolah.edumarket.id" class="btn btn-secondary btn-full">
-          Atau Langsung Daftar / Masuk di Portal Sekolah
-        </a>
+        <button type="button" class="btn btn-secondary btn-full" id="orderPortalBtn">
+          Daftar / Masuk Akun Sekolah di EduMarket.id
+        </button>
       </form>
     </div>
   </section>
@@ -364,6 +356,77 @@
     </div>
   </section>
 
+  <!-- MODAL PORTAL SEKOLAH (DAFTAR / MASUK BERBASIS NPSN) -->
+  <div id="portalSekolahModal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="portalModalTitle">
+    <div class="modal-box">
+      <div class="modal-header">
+        <div>
+          <span class="eyebrow">Portal Akun Sekolah</span>
+          <h3 id="portalModalTitle">Daftar atau Masuk Akun Sekolah</h3>
+        </div>
+        <button type="button" id="closePortalBtn" class="modal-close" aria-label="Tutup">&times;</button>
+      </div>
+
+      <div class="modal-body">
+        <div class="portal-tabs">
+          <button type="button" class="portal-tab active" data-tab="login">Masuk (NPSN)</button>
+          <button type="button" class="portal-tab" data-tab="register">Daftar Sekolah Baru</button>
+        </div>
+
+        <form id="portalLoginForm" class="portal-form">
+          <label for="loginNpsn">NPSN Sekolah</label>
+          <input type="text" id="loginNpsn" placeholder="Contoh: 40404230" required />
+          <button type="submit" class="btn btn-primary btn-full">Masuk &amp; Muat Modul Sekolah</button>
+        </form>
+
+        <form id="portalRegisterForm" class="portal-form hidden">
+          <label for="regNpsn">NPSN Sekolah</label>
+          <input type="text" id="regNpsn" placeholder="Contoh: 40404230" required />
+
+          <label for="regNamaSekolah">Nama Sekolah</label>
+          <input type="text" id="regNamaSekolah" placeholder="Contoh: SMKN 1 Wakatobi" required />
+
+          <label for="regJenjang">Jenjang</label>
+          <select id="regJenjang" required>
+            <option value="">-- Pilih Jenjang --</option>
+            <option value="PAUD">PAUD</option>
+            <option value="SD">SD</option>
+            <option value="MI">MI</option>
+            <option value="SMP">SMP</option>
+            <option value="MTs">MTs</option>
+            <option value="SMA">SMA</option>
+            <option value="SMK">SMK</option>
+            <option value="MA">MA</option>
+            <option value="PT">Perguruan Tinggi (PT)</option>
+          </select>
+
+          <label for="regAlamat">Alamat Singkat (Opsional)</label>
+          <input type="text" id="regAlamat" placeholder="Contoh: Wangi-Wangi Selatan, Wakatobi" />
+
+          <button type="submit" class="btn btn-primary btn-full">Simpan &amp; Aktifkan Akun Sekolah</button>
+        </form>
+
+        <div id="portalStatusMsg" class="portal-status hidden"></div>
+
+        <div id="portalActiveSchoolBox" class="active-school-box hidden">
+          <div class="active-school-head">
+            <div>
+              <strong id="activeSchoolTitle">-</strong>
+              <div id="activeSchoolMeta" class="muted-sm">-</div>
+            </div>
+            <span class="badge-soft">Aktif</span>
+          </div>
+          <div class="module-launch-grid">
+            <a id="launchAbsensiLink" href="https://absensi.edumarket.id" class="btn btn-primary btn-sm">Buka Absensi QR →</a>
+            <a id="launchCbtLink" href="https://cbt.edumarket.id" class="btn btn-secondary btn-sm">Buka CBT →</a>
+            <a id="launchNilaiLink" href="https://nilai.edumarket.id" class="btn btn-secondary btn-sm">Buka e-Nilai →</a>
+            <a id="launchPpdbLink" href="https://ppdb.edumarket.id" class="btn btn-secondary btn-sm">Buka PPDB →</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- FOOTER -->
   <footer class="footer">
     <div class="container footer-inner">
@@ -375,7 +438,7 @@
         <p>Gerbang Produk &amp; Ekosistem Digitalisasi Sekolah • Dikembangkan oleh Ajiardin, S.T., Gr.</p>
       </div>
       <div class="footer-links">
-        <a href="https://sekolah.edumarket.id">Portal Sekolah</a>
+        <a href="#katalog">Katalog Produk</a>
         <a href="https://absensi.edumarket.id">Absensi QR</a>
         <a href="https://cbt.edumarket.id">CBT</a>
         <a href="https://nilai.edumarket.id">e-Nilai</a>
