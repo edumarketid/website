@@ -475,7 +475,9 @@
         if (insertErr) throw insertErr;
 
         if (kodePromoFinal) {
-          await sb.rpc("increment_promo_usage", { p_kode: kodePromoFinal }).catch(() => {});
+          try {
+            await sb.rpc("increment_promo_usage", { p_kode: kodePromoFinal });
+          } catch (_) {}
         }
 
         const pesanWa = encodeURIComponent(
