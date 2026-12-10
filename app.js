@@ -139,10 +139,18 @@ if (orderForm) {
   });
 }
 
-// Koneksi Supabase Portal Sekolah (Berbasis NPSN) di Halaman EduMarket.id
+// Koneksi Supabase Portal Sekolah (Berbasis NPSN & Selaras dengan sekolah_portal + sekolah_modul)
 const PORTAL_SB_URL = "https://dxajtfkjewarkcohnizt.supabase.co";
 const PORTAL_SB_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImR4YWp0ZmtqZXdhcmtjb2huaXp0Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY3MjM3MjYsImV4cCI6MjExMjI5OTcyNn0.2oRM49BZNiBCwbrdikXKusqzpr4grQOqR0RGB9B1uUM";
 const portalSupabase = window.supabase ? window.supabase.createClient(PORTAL_SB_URL, PORTAL_SB_KEY) : null;
+
+const PORTAL_MODULES = [
+  { kode: "ABSENSI_QR", nama: "Absensi Murid (QR Code)", url: "https://absensi.edumarket.id/" },
+  { kode: "CBT_UJIAN", nama: "Sistem Ujian (CBT)", url: "" },
+  { kode: "E_NILAI", nama: "e-Nilai & Rapor", url: "" },
+  { kode: "PPDB_ONLINE", nama: "PPDB Online Sekolah", url: "" },
+  { kode: "WEBSITE_SEKOLAH", nama: "Website Profil Sekolah", url: "" }
+];
 
 const portalModal = document.getElementById("portalSekolahModal");
 const openPortalBtn = document.getElementById("openPortalBtn");
@@ -155,10 +163,16 @@ const portalRegisterForm = document.getElementById("portalRegisterForm");
 const portalStatusMsg = document.getElementById("portalStatusMsg");
 const portalActiveSchoolBox = document.getElementById("portalActiveSchoolBox");
 
+function generateAccessPin6Digit() {
+  const arr = new Uint32Array(1);
+  crypto.getRandomValues(arr);
+  return String((arr[0] % 900000) + 100000);
+}
+
 function computeAutoAcademicPeriod(dateObj = new Date()) {
   const dt = dateObj instanceof Date && !isNaN(dateObj.getTime()) ? dateObj : new Date();
   const year = dt.getFullYear();
-  const monthIndex = dt.getMonth(); // 0 = Jan, ..., 6 = Jul, ..., 11 = Des
+  const monthIndex = dt.getMonth();
 
   if (monthIndex >= 6) {
     return {
@@ -169,6 +183,175 @@ function computeAutoAcademicPeriod(dateObj = new Date()) {
   return {
     academicYear: `${year - 1}/${year}`,
     semester: "Genap"
+  };
+}
+
+async function safeWritePortalTable(tableName, payloadObj, matchEq = {}) {
+  if (!portalSupabase) return { ok: false, data: null, error: { message: "Klien Supabase belum siap" } };
+
+  let workingPayload = { ...payloadObj };
+  const matchEntries = Object.entries(matchEq || {});
+  const aliasMap = {
+    nama_kepsek: ["kepala_sekolah", "nama_kepala_sekolah"],
+    nip_kepsek: ["nip_kepala_sekolah"]
+  };
+
+  for (let attempt = 0; attempt < 14; attempt++) {
+    let res;
+    if (matchEntries.length > 0) {
+      let checkQ = portalSupabase.from(tableName).select("*");
+      for (const [k, v] of matchEntries) checkQ = checkQ.eq(k, v);
+      const { data: existingRows, error: checkErr } = await checkQ.limit(1);
+
+      if (!checkErr && Array.isArray(existingRows) && existingRows.length > 0) {
+        let updQ = portalSupabase.from(tableName).update(workingPayload);
+        for (const [k, v] of matchEntries) updQ = updQ.eq(k, v);
+        res = await updQ.select();
+      } else {
+        res = await portalSupabase.from(tableName).insert([workingPayload]).select();
+      }
+    } else {
+      res = await portalSupabase.from(tableName).insert([workingPayload]).select();
+    }
+
+    if (!res.error) {
+      return { ok: true, data: res.data, error: null };
+    }
+
+    const msg = String(res.error.message || "");
+    const colMatch =
+      msg.match(/column "([^"]+)"/i) ||
+      msg.match(/Could not find the '([^']+)' column/i);
+    const badCol = colMatch ? colMatch[1] : null;
+
+    if (
+      badCol &&
+      Object.prototype.hasOwnProperty.call(workingPayload, badCol) &&
+      !Object.prototype.hasOwnProperty.call(matchEq, badCol)
+    ) {
+      const val = workingPayload[badCol];
+      delete workingPayload[badCol];
+      if (aliasMap[badCol] && val != null && val !== "") {
+        for (const altCol of aliasMap[badCol]) {
+          if (!Object.prototype.hasOwnProperty.call(workingPayload, altCol)) {
+            workingPayload[altCol] = val;
+          }
+        }
+      }
+      continue;
+    }
+
+    return { ok: false, data: null, error: res.error };
+  }
+
+  return { ok: false, data: null, error: { message: `Gagal menyimpan ke ${tableName}` } };
+}
+
+async function syncPortalAndModules({
+  npsn,
+  namaSekolah,
+  jenjang,
+  alamat = "",
+  namaKepsek = "",
+  nipKepsek = "",
+  statusAkun = "AKTIF",
+  pinAkses = "",
+  modulAktif = []
+}) {
+  const cleanNpsn = String(npsn || "").trim();
+  if (!portalSupabase || !cleanNpsn) {
+    return { pin: "", ok: false, errors: ["NPSN atau Supabase tidak tersedia"] };
+  }
+
+  const errors = [];
+  let resolvedPin = String(pinAkses || "").trim();
+  let resolvedKepsek = String(namaKepsek || "").trim();
+  let resolvedNip = String(nipKepsek || "").trim();
+
+  try {
+    const { data: existingPortal } = await portalSupabase
+      .from("sekolah_portal")
+      .select("*")
+      .eq("npsn", cleanNpsn)
+      .maybeSingle();
+
+    if (existingPortal) {
+      if (!resolvedPin && existingPortal.pin_akses) {
+        resolvedPin = String(existingPortal.pin_akses).trim();
+      }
+      if (!resolvedKepsek) {
+        resolvedKepsek = String(existingPortal.nama_kepsek || existingPortal.kepala_sekolah || "").trim();
+      }
+      if (!resolvedNip) {
+        resolvedNip = String(existingPortal.nip_kepsek || existingPortal.nip_kepala_sekolah || "").trim();
+      }
+    }
+  } catch (_) {}
+
+  if (!resolvedPin) {
+    resolvedPin = generateAccessPin6Digit();
+  }
+
+  const resSekolah = await safeWritePortalTable(
+    "sekolah",
+    {
+      npsn: cleanNpsn,
+      nama_sekolah: namaSekolah,
+      jenjang: jenjang || null,
+      alamat: alamat || null,
+      nama_kepsek: resolvedKepsek || null,
+      nip_kepsek: resolvedNip || null
+    },
+    { npsn: cleanNpsn }
+  );
+  if (!resSekolah.ok && resSekolah.error) {
+    errors.push(`sekolah: ${resSekolah.error.message}`);
+  }
+
+  const resPortal = await safeWritePortalTable(
+    "sekolah_portal",
+    {
+      npsn: cleanNpsn,
+      nama_sekolah: namaSekolah,
+      jenjang: jenjang || null,
+      nama_kepsek: resolvedKepsek || null,
+      nip_kepsek: resolvedNip || null,
+      status_akun: statusAkun,
+      pin_akses: resolvedPin
+    },
+    { npsn: cleanNpsn }
+  );
+  if (!resPortal.ok && resPortal.error) {
+    errors.push(`sekolah_portal: ${resPortal.error.message}`);
+  }
+
+  for (const mod of PORTAL_MODULES) {
+    const isOn = Array.isArray(modulAktif) ? modulAktif.includes(mod.kode) : false;
+    const resMod = await safeWritePortalTable(
+      "sekolah_modul",
+      {
+        npsn: cleanNpsn,
+        kode_modul: mod.kode,
+        nama_modul: mod.nama,
+        aktif: isOn,
+        status_modul: isOn ? "AKTIF" : "NONAKTIF",
+        pin_akses: resolvedPin
+      },
+      { npsn: cleanNpsn, kode_modul: mod.kode }
+    );
+    if (!resMod.ok && resMod.error) {
+      errors.push(`sekolah_modul (${mod.kode}): ${resMod.error.message}`);
+    }
+  }
+
+  const savedSekolah = Array.isArray(resSekolah.data) && resSekolah.data[0] ? resSekolah.data[0] : null;
+  return {
+    pin: resolvedPin,
+    namaKepsek: resolvedKepsek,
+    nipKepsek: resolvedNip,
+    savedSekolah,
+    ok: errors.length === 0,
+    errors
   };
 }
 
@@ -271,13 +454,15 @@ function renderActiveSchoolCard(school) {
   const autoPeriod = computeAutoAcademicPeriod(new Date());
   const namaKepsek = String(school.nama_kepsek || localStorage.getItem("EDUMARKET_PRINCIPAL_NAME") || "").trim();
   const nipKepsek = String(school.nip_kepsek || localStorage.getItem("EDUMARKET_PRINCIPAL_NIP") || "").trim();
+  const pinAkses = String(school.pin_akses || localStorage.getItem("EDUMARKET_ACCESS_PIN") || "").trim();
 
   const titleEl = document.getElementById("activeSchoolTitle");
   const metaEl = document.getElementById("activeSchoolMeta");
   if (titleEl) titleEl.textContent = `${school.nama_sekolah} (${school.npsn})`;
   if (metaEl) {
     const kepsekInfo = namaKepsek ? ` • Kepsek: ${namaKepsek}${nipKepsek ? ` (NIP. ${nipKepsek})` : ""}` : "";
-    metaEl.textContent = `Jenjang: ${school.jenjang || "-"} • T.A. ${autoPeriod.academicYear} (${autoPeriod.semester})${kepsekInfo}`;
+    const pinInfo = pinAkses ? ` • PIN Akses: ${pinAkses}` : "";
+    metaEl.textContent = `Jenjang: ${school.jenjang || "-"} • T.A. ${autoPeriod.academicYear} (${autoPeriod.semester})${kepsekInfo}${pinInfo}`;
   }
 
   const queryParams = new URLSearchParams({
@@ -289,6 +474,7 @@ function renderActiveSchoolCard(school) {
   });
   if (namaKepsek) queryParams.set("nama_kepsek", namaKepsek);
   if (nipKepsek) queryParams.set("nip_kepsek", nipKepsek);
+  if (pinAkses) queryParams.set("pin", pinAkses);
   const query = queryParams.toString();
 
   const absensiLink = document.getElementById("launchAbsensiLink");
@@ -321,6 +507,7 @@ function openPortalModal(defaultTab = "login") {
   const cachedId = localStorage.getItem("EDUMARKET_SCHOOL_ID");
   const cachedKepsek = localStorage.getItem("EDUMARKET_PRINCIPAL_NAME") || "";
   const cachedNip = localStorage.getItem("EDUMARKET_PRINCIPAL_NIP") || "";
+  const cachedPin = localStorage.getItem("EDUMARKET_ACCESS_PIN") || "";
 
   if (cachedNpsn && cachedNama) {
     renderActiveSchoolCard({
@@ -329,7 +516,8 @@ function openPortalModal(defaultTab = "login") {
       nama_sekolah: cachedNama,
       jenjang: cachedJenjang,
       nama_kepsek: cachedKepsek,
-      nip_kepsek: cachedNip
+      nip_kepsek: cachedNip,
+      pin_akses: cachedPin
     });
   }
 }
@@ -362,7 +550,7 @@ if (portalLoginForm) {
       return;
     }
 
-    setPortalStatus("Mencari data sekolah berdasarkan NPSN...");
+    setPortalStatus("Mencari & menyelaraskan data sekolah berdasarkan NPSN...");
     const { data, error } = await portalSupabase
       .from("sekolah")
       .select("*")
@@ -382,15 +570,45 @@ if (portalLoginForm) {
     const namaKepsek = String(data.nama_kepsek || data.kepala_sekolah || fromCfg.namaKepsek || "").trim();
     const nipKepsek = String(data.nip_kepsek || data.nip || fromCfg.nipKepsek || "").trim();
 
+    let aktifMod = ["ABSENSI_QR"];
+    try {
+      const { data: akunData } = await portalSupabase
+        .from("sekolah_akun")
+        .select("modul_aktif")
+        .eq("npsn", data.npsn)
+        .maybeSingle();
+      if (Array.isArray(akunData?.modul_aktif) && akunData.modul_aktif.length > 0) {
+        aktifMod = akunData.modul_aktif;
+      }
+    } catch (_) {}
+
+    const synced = await syncPortalAndModules({
+      npsn: data.npsn,
+      namaSekolah: data.nama_sekolah || "",
+      jenjang: data.jenjang || "",
+      alamat: data.alamat || "",
+      namaKepsek,
+      nipKepsek,
+      statusAkun: "AKTIF",
+      modulAktif: aktifMod
+    });
+
+    const finalPin = synced.pin || "";
     localStorage.setItem("EDUMARKET_NPSN", data.npsn);
     localStorage.setItem("EDUMARKET_SCHOOL_ID", data.id || "");
     localStorage.setItem("EDUMARKET_SCHOOL_NAME", data.nama_sekolah || "");
     localStorage.setItem("EDUMARKET_JENJANG", data.jenjang || "");
     localStorage.setItem("EDUMARKET_PRINCIPAL_NAME", namaKepsek);
     localStorage.setItem("EDUMARKET_PRINCIPAL_NIP", nipKepsek);
+    if (finalPin) localStorage.setItem("EDUMARKET_ACCESS_PIN", finalPin);
 
-    const enrichedSchool = { ...data, nama_kepsek: namaKepsek, nip_kepsek: nipKepsek };
-    setPortalStatus("Akun sekolah ditemukan. Silakan buka modul yang tersedia di bawah.");
+    const enrichedSchool = {
+      ...data,
+      nama_kepsek: namaKepsek,
+      nip_kepsek: nipKepsek,
+      pin_akses: finalPin
+    };
+    setPortalStatus("Akun sekolah ditemukan dan diselaraskan. Silakan buka modul yang tersedia di bawah.");
     renderActiveSchoolCard(enrichedSchool);
   });
 }
@@ -417,49 +635,25 @@ if (portalRegisterForm) {
       return;
     }
 
-    setPortalStatus("Menyimpan pendaftaran sekolah & identitas kepala sekolah...");
+    setPortalStatus("Menyimpan pendaftaran sekolah, PIN akses & modul...");
 
-    let saved = null;
-    const resFull = await portalSupabase
-      .from("sekolah")
-      .upsert(
-        {
-          npsn,
-          nama_sekolah: namaSekolah,
-          jenjang,
-          alamat: alamat || null,
-          nama_kepsek: namaKepsek,
-          nip_kepsek: nipKepsek || null
-        },
-        { onConflict: "npsn" }
-      )
-      .select("*")
-      .maybeSingle();
+    const synced = await syncPortalAndModules({
+      npsn,
+      namaSekolah,
+      jenjang,
+      alamat,
+      namaKepsek,
+      nipKepsek,
+      statusAkun: "AKTIF",
+      modulAktif: ["ABSENSI_QR"]
+    });
 
-    if (resFull.error) {
-      // Fallback otomatis jika kolom nama_kepsek / nip_kepsek belum ditambahkan di tabel sekolah
-      const resBase = await portalSupabase
-        .from("sekolah")
-        .upsert(
-          {
-            npsn,
-            nama_sekolah: namaSekolah,
-            jenjang,
-            alamat: alamat || null
-          },
-          { onConflict: "npsn" }
-        )
-        .select("*")
-        .maybeSingle();
-
-      if (resBase.error) {
-        setPortalStatus("Gagal mendaftarkan sekolah: " + resBase.error.message, true);
-        return;
-      }
-      saved = resBase.data || { npsn, nama_sekolah: namaSekolah, jenjang, alamat };
-    } else {
-      saved = resFull.data || { npsn, nama_sekolah: namaSekolah, jenjang, alamat };
+    if (!synced.ok && !synced.savedSekolah) {
+      setPortalStatus("Gagal mendaftarkan sekolah: " + (synced.errors[0] || "Terjadi kesalahan"), true);
+      return;
     }
+
+    const saved = synced.savedSekolah || { npsn, nama_sekolah: namaSekolah, jenjang, alamat };
 
     try {
       await syncSchoolIdentityToPengaturan({
@@ -479,6 +673,7 @@ if (portalRegisterForm) {
     localStorage.setItem("EDUMARKET_JENJANG", saved.jenjang || jenjang);
     localStorage.setItem("EDUMARKET_PRINCIPAL_NAME", namaKepsek);
     localStorage.setItem("EDUMARKET_PRINCIPAL_NIP", nipKepsek);
+    if (synced.pin) localStorage.setItem("EDUMARKET_ACCESS_PIN", synced.pin);
 
     const enrichedSaved = {
       ...saved,
@@ -486,10 +681,11 @@ if (portalRegisterForm) {
       nama_sekolah: saved.nama_sekolah || namaSekolah,
       jenjang: saved.jenjang || jenjang,
       nama_kepsek: namaKepsek,
-      nip_kepsek: nipKepsek
+      nip_kepsek: nipKepsek,
+      pin_akses: synced.pin || ""
     };
 
-    setPortalStatus("Sekolah & data Kepala Sekolah berhasil didaftarkan dan disinkronkan!");
+    setPortalStatus("Sekolah, identitas Kepala Sekolah, PIN akses, dan modul berhasil disinkronkan!");
     renderActiveSchoolCard(enrichedSaved);
   });
 }
