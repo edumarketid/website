@@ -378,6 +378,33 @@
       return { academicYear: `${year - 1}/${year}`, semester: "Genap" };
     }
 
+    async function saveRowByNpsn(tableName, npsn, fullPayload, minimalPayload) {
+      const cleanNpsn = String(npsn || "").trim();
+      if (!cleanNpsn) return { ok: false, error: "NPSN kosong" };
+
+      const { data: found } = await sb
+        .from(tableName)
+        .select("npsn")
+        .eq("npsn", cleanNpsn)
+        .limit(1);
+
+      const exists = Array.isArray(found) && found.length > 0;
+
+      if (exists) {
+        let res = await sb.from(tableName).update(fullPayload).eq("npsn", cleanNpsn);
+        if (res.error && minimalPayload) {
+          res = await sb.from(tableName).update(minimalPayload).eq("npsn", cleanNpsn);
+        }
+        return { ok: !res.error, error: res.error };
+      }
+
+      let ins = await sb.from(tableName).insert([fullPayload]);
+      if (ins.error && minimalPayload) {
+        ins = await sb.from(tableName).insert([minimalPayload]);
+      }
+      return { ok: !ins.error, error: ins.error };
+    }
+
     async function syncPrincipalToPengaturan({ npsn, namaSekolah, namaKepsek, nipKepsek }) {
       if (!npsn) return;
       const autoPeriod = computeAutoAcademicPeriod(new Date());
@@ -394,7 +421,7 @@
       } catch (_) {}
     }
 
-    async function syncPortalAndModules({
+    async function syncAllSchoolTables({
       npsn,
       namaSekolah,
       jenjang,
@@ -413,76 +440,99 @@
 
       const finalPin = String(pinAkses || "").trim() || generateAccessPin6Digit();
 
-      const portalPayload = {
-        npsn: cleanNpsn,
-        nama_sekolah: namaSekolah,
-        jenjang: jenjang || null,
-        username: username || null,
-        nama_kepsek: namaKepsek || null,
-        nip_kepsek: nipKepsek || null,
-        nama_kontak: namaKontak || null,
-        no_wa: noWa || null,
-        kode_promo: kodePromo || null,
-        status_akun: statusAkun,
-        pin_akses: finalPin
-      };
-
-      let { error: portalErr } = await sb
-        .from("sekolah_portal")
-        .upsert(portalPayload, { onConflict: "npsn" });
-
-      if (portalErr) {
-        const retryPortal = await sb
-          .from("sekolah_portal")
-          .upsert(
-            {
-              npsn: cleanNpsn,
-              nama_sekolah: namaSekolah,
-              jenjang: jenjang || null,
-              pin_akses: finalPin
-            },
-            { onConflict: "npsn" }
-          );
-        portalErr = retryPortal.error;
+      // 1. Sinkronisasi ke tabel master: sekolah
+      const sekolahRes = await saveRowByNpsn(
+        "sekolah",
+        cleanNpsn,
+        {
+          npsn: cleanNpsn,
+          nama_sekolah: namaSekolah,
+          jenjang: jenjang || null,
+          nama_kepsek: namaKepsek || null,
+          nip_kepsek: nipKepsek || null,
+          no_wa: noWa || null
+        },
+        {
+          npsn: cleanNpsn,
+          nama_sekolah: namaSekolah,
+          jenjang: jenjang || null
+        }
+      );
+      if (!sekolahRes.ok && sekolahRes.error) {
+        console.warn("Gagal sinkronisasi tabel sekolah:", sekolahRes.error.message);
       }
 
-      if (portalErr) {
-        console.warn("Gagal upsert sekolah_portal:", portalErr.message);
+      // 2. Sinkronisasi ke tabel sekolah_portal (menyimpan pin_akses)
+      const portalRes = await saveRowByNpsn(
+        "sekolah_portal",
+        cleanNpsn,
+        {
+          npsn: cleanNpsn,
+          nama_sekolah: namaSekolah,
+          jenjang: jenjang || null,
+          username: username || null,
+          nama_kepsek: namaKepsek || null,
+          nip_kepsek: nipKepsek || null,
+          nama_kontak: namaKontak || null,
+          no_wa: noWa || null,
+          kode_promo: kodePromo || null,
+          status_akun: statusAkun,
+          pin_akses: finalPin
+        },
+        {
+          npsn: cleanNpsn,
+          nama_sekolah: namaSekolah,
+          jenjang: jenjang || null,
+          status_akun: statusAkun,
+          pin_akses: finalPin
+        }
+      );
+      if (!portalRes.ok && portalRes.error) {
+        console.warn("Gagal sinkronisasi tabel sekolah_portal:", portalRes.error.message);
       }
 
-      const modulRows = ETALASE_PRODUK.map((p) => {
+      // 3. Sinkronisasi baris modul ke tabel sekolah_modul
+      const { data: existingMods } = await sb
+        .from("sekolah_modul")
+        .select("kode_modul")
+        .eq("npsn", cleanNpsn);
+      const existingSet = new Set((existingMods || []).map((r) => r.kode_modul));
+
+      for (const p of ETALASE_PRODUK) {
         const isOn = Array.isArray(modulAktif) ? modulAktif.includes(p.kode) : false;
-        return {
+        const modPayloadFull = {
           npsn: cleanNpsn,
           kode_modul: p.kode,
           aktif: isOn,
           status_modul: isOn ? "AKTIF" : "NONAKTIF",
           pin_akses: finalPin
         };
-      });
+        const modPayloadMinimal = {
+          npsn: cleanNpsn,
+          kode_modul: p.kode,
+          aktif: isOn,
+          status_modul: isOn ? "AKTIF" : "NONAKTIF"
+        };
 
-      let { error: modulErr } = await sb
-        .from("sekolah_modul")
-        .upsert(modulRows, { onConflict: "npsn,kode_modul" });
-
-      if (modulErr) {
-        const { data: existingMod } = await sb
-          .from("sekolah_modul")
-          .select("kode_modul")
-          .eq("npsn", cleanNpsn);
-
-        const existingSet = new Set((existingMod || []).map((r) => r.kode_modul));
-        const toInsert = modulRows.filter((r) => !existingSet.has(r.kode_modul));
-        if (toInsert.length > 0) {
-          const insRes = await sb.from("sekolah_modul").insert(toInsert);
-          modulErr = insRes.error;
+        if (existingSet.has(p.kode)) {
+          let upd = await sb
+            .from("sekolah_modul")
+            .update(modPayloadFull)
+            .eq("npsn", cleanNpsn)
+            .eq("kode_modul", p.kode);
+          if (upd.error) {
+            await sb
+              .from("sekolah_modul")
+              .update(modPayloadMinimal)
+              .eq("npsn", cleanNpsn)
+              .eq("kode_modul", p.kode);
+          }
         } else {
-          modulErr = null;
+          let ins = await sb.from("sekolah_modul").insert([modPayloadFull]);
+          if (ins.error) {
+            await sb.from("sekolah_modul").insert([modPayloadMinimal]);
+          }
         }
-      }
-
-      if (modulErr) {
-        console.warn("Gagal sinkronisasi sekolah_modul:", modulErr.message);
       }
 
       return finalPin;
@@ -592,7 +642,7 @@
 
     async function loadSchoolPortalAndModulePins(akun) {
       schoolModulesMap = {};
-      schoolPortalPin = String(akun?.pin_akses || "").trim();
+      schoolPortalPin = "";
 
       const npsn = String(akun?.npsn || "").trim();
       if (!npsn) return;
@@ -612,7 +662,7 @@
       try {
         const { data: modRows } = await sb
           .from("sekolah_modul")
-          .select("kode_modul, aktif, status_modul, pin_akses")
+          .select("*")
           .eq("npsn", npsn);
 
         if (Array.isArray(modRows)) {
@@ -631,7 +681,7 @@
       } catch (_) {}
 
       if (!schoolPortalPin && String(akun?.status_akun || "").toUpperCase() === "AKTIF") {
-        schoolPortalPin = await syncPortalAndModules({
+        schoolPortalPin = await syncAllSchoolTables({
           npsn,
           namaSekolah: akun.nama_sekolah,
           jenjang: akun.jenjang,
@@ -642,7 +692,7 @@
           noWa: akun.no_wa,
           kodePromo: akun.kode_promo,
           modulAktif: akun.modul_aktif || [],
-          statusAkun: akun.status_akun || "AKTIF"
+          statusAkun: "AKTIF"
         });
       }
     }
@@ -858,14 +908,7 @@
 
         let { error: insertErr } = await sb
           .from("sekolah_akun")
-          .insert([{ ...payload, nama_kepsek: namaKepsek, nip_kepsek: nipKepsek || null, pin_akses: generatedPin }]);
-
-        if (insertErr) {
-          const secondTry = await sb
-            .from("sekolah_akun")
-            .insert([{ ...payload, nama_kepsek: namaKepsek, nip_kepsek: nipKepsek || null }]);
-          insertErr = secondTry.error;
-        }
+          .insert([{ ...payload, nama_kepsek: namaKepsek, nip_kepsek: nipKepsek || null }]);
 
         if (insertErr) {
           const fallbackRes = await sb.from("sekolah_akun").insert([payload]);
@@ -874,7 +917,7 @@
 
         if (insertErr) throw insertErr;
 
-        await syncPortalAndModules({
+        await syncAllSchoolTables({
           npsn,
           namaSekolah,
           jenjang,
@@ -1164,35 +1207,20 @@
       const activePin = schoolPortalPin || generateAccessPin6Digit();
       schoolPortalPin = activePin;
 
-      try {
-        await sb
-          .from("sekolah_modul")
-          .upsert(
-            {
-              npsn: currentSchool.npsn,
-              kode_modul: kodeModul,
-              aktif: true,
-              status_modul: "AKTIF",
-              pin_akses: activePin
-            },
-            { onConflict: "npsn,kode_modul" }
-          );
-      } catch (_) {}
-
-      try {
-        await sb
-          .from("sekolah_portal")
-          .upsert(
-            {
-              npsn: currentSchool.npsn,
-              nama_sekolah: currentSchool.nama_sekolah,
-              jenjang: currentSchool.jenjang || null,
-              status_akun: currentSchool.status_akun || "AKTIF",
-              pin_akses: activePin
-            },
-            { onConflict: "npsn" }
-          );
-      } catch (_) {}
+      await syncAllSchoolTables({
+        npsn: currentSchool.npsn,
+        namaSekolah: currentSchool.nama_sekolah,
+        jenjang: currentSchool.jenjang,
+        namaKepsek: currentSchool.nama_kepsek,
+        nipKepsek: currentSchool.nip_kepsek,
+        username: currentSchool.username,
+        namaKontak: currentSchool.nama_kontak,
+        noWa: currentSchool.no_wa,
+        kodePromo: currentSchool.kode_promo,
+        modulAktif: aktifBaru,
+        pinAkses: activePin,
+        statusAkun: currentSchool.status_akun || "AKTIF"
+      });
 
       schoolModulesMap[kodeModul] = {
         aktif: true,
