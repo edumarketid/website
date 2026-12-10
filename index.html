@@ -4,6 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>EduMarket.id — Portal & Etalase Digitalisasi Sekolah</title>
+  <link rel="icon" type="image/png" href="./icon-edumarketid.png" />
+  <link rel="shortcut icon" type="image/png" href="./icon-edumarketid.png" />
+  <link rel="apple-touch-icon" href="./icon-edumarketid.png" />
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -14,8 +17,11 @@
   <header class="bg-[#0b3c5d] text-white shadow-md sticky top-0 z-30">
     <div class="max-w-6xl mx-auto px-4 py-3.5 flex items-center justify-between gap-3">
       <div class="flex items-center gap-3 min-w-0">
-        <div class="w-10 h-10 rounded-xl bg-emerald-400/20 border border-emerald-300/40 flex items-center justify-center text-emerald-300 text-lg flex-shrink-0">
-          <i class="fa-solid fa-graduation-cap"></i>
+        <div class="w-10 h-10 rounded-xl bg-emerald-400/20 border border-emerald-300/40 flex items-center justify-center text-emerald-300 text-lg flex-shrink-0 overflow-hidden">
+          <img id="brand-icon-img" src="./icon-edumarketid.png" alt="Logo EduMarket.id"
+            class="w-full h-full object-contain p-0.5"
+            onerror="handleBrandIconError(this)" />
+          <i id="brand-icon-fallback" class="fa-solid fa-graduation-cap hidden"></i>
         </div>
         <div class="min-w-0">
           <div class="flex items-center gap-2">
@@ -227,6 +233,19 @@
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Nama Kepala Sekolah *</label>
+                <input id="reg-nama-kepsek" type="text" required placeholder="Nama lengkap & gelar"
+                  class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">NIP Kepala Sekolah</label>
+                <input id="reg-nip-kepsek" type="text" placeholder="NIP (opsional / isi - jika belum ada)"
+                  class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600" />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
                 <label class="block text-xs font-bold text-slate-700 mb-1">Username Login *</label>
                 <input id="reg-username" type="text" required placeholder="Huruf/angka tanpa spasi"
                   class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600" />
@@ -323,6 +342,61 @@
     const PORTAL_SB_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImR4YWp0ZmtqZXdhcmtjb2huaXp0Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY3MjM3MjYsImV4cCI6MjExMjI5OTcyNn0.2oRM49BZNiBCwbrdikXKusqzpr4grQOqR0RGB9B1uUM";
     const ADMIN_WA_NUMBER = "6285298875399";
     const sb = supabase.createClient(PORTAL_SB_URL, PORTAL_SB_KEY);
+
+    const BRAND_ICON_CANDIDATES = [
+      "./icon-edumarketid.png",
+      "icon-edumarketid.png",
+      "/icon-edumarketid.png",
+      "./assets/icon-edumarketid.png"
+    ];
+    let brandIconAttemptIndex = 0;
+
+    function handleBrandIconError(imgEl) {
+      brandIconAttemptIndex += 1;
+      if (brandIconAttemptIndex < BRAND_ICON_CANDIDATES.length) {
+        imgEl.src = BRAND_ICON_CANDIDATES[brandIconAttemptIndex];
+        return;
+      }
+      imgEl.classList.add("hidden");
+      const fallback = document.getElementById("brand-icon-fallback");
+      if (fallback) fallback.classList.remove("hidden");
+    }
+
+    function computeAutoAcademicPeriod(dateObj = new Date()) {
+      const dt = dateObj instanceof Date && !isNaN(dateObj.getTime()) ? dateObj : new Date();
+      const year = dt.getFullYear();
+      const monthIndex = dt.getMonth();
+      if (monthIndex >= 6) {
+        return { academicYear: `${year}/${year + 1}`, semester: "Ganjil" };
+      }
+      return { academicYear: `${year - 1}/${year}`, semester: "Genap" };
+    }
+
+    async function syncPrincipalToPengaturan({ npsn, namaSekolah, namaKepsek, nipKepsek }) {
+      if (!npsn) return;
+      const autoPeriod = computeAutoAcademicPeriod(new Date());
+      const rows = [
+        { npsn, kunci: "SCHOOL_NAME", nilai: namaSekolah || "" },
+        { npsn, kunci: "ACADEMIC_YEAR", nilai: autoPeriod.academicYear },
+        { npsn, kunci: "SEMESTER", nilai: autoPeriod.semester }
+      ];
+      if (namaKepsek) rows.push({ npsn, kunci: "PRINCIPAL_NAME", nilai: namaKepsek });
+      if (nipKepsek) rows.push({ npsn, kunci: "PRINCIPAL_NIP", nilai: nipKepsek });
+
+      try {
+        await sb.from("pengaturan").upsert(rows, { onConflict: "npsn,kunci" });
+      } catch (_) {}
+    }
+
+    function buildModuleUrl(baseUrl, npsn, akun = null) {
+      if (!baseUrl) return "";
+      const params = new URLSearchParams({ npsn: npsn || "" });
+      const kepsek = akun?.nama_kepsek || localStorage.getItem("PRINCIPAL_NAME") || "";
+      const nip = akun?.nip_kepsek || localStorage.getItem("PRINCIPAL_NIP") || "";
+      if (kepsek) params.set("nama_kepsek", kepsek);
+      if (nip) params.set("nip_kepsek", nip);
+      return `${baseUrl}?${params.toString()}`;
+    }
 
     const ETALASE_PRODUK = [
       {
@@ -538,6 +612,8 @@
       const npsn = document.getElementById("reg-npsn").value.trim();
       const jenjang = document.getElementById("reg-jenjang").value;
       const namaSekolah = document.getElementById("reg-nama-sekolah").value.trim();
+      const namaKepsek = document.getElementById("reg-nama-kepsek").value.trim();
+      const nipKepsek = document.getElementById("reg-nip-kepsek").value.trim();
       const username = document.getElementById("reg-username").value.trim().toLowerCase();
       const password = document.getElementById("reg-password").value;
       const namaKontak = document.getElementById("reg-kontak").value.trim();
@@ -577,7 +653,7 @@
         }
 
         const passwordHash = await hashPassword(password);
-        const { error: insertErr } = await sb.from("sekolah_akun").insert([{
+        const payload = {
           npsn,
           nama_sekolah: namaSekolah,
           jenjang,
@@ -588,9 +664,20 @@
           kode_promo: kodePromoFinal,
           status_akun: "PENDING",
           modul_aktif: []
-        }]);
+        };
+
+        let { error: insertErr } = await sb
+          .from("sekolah_akun")
+          .insert([{ ...payload, nama_kepsek: namaKepsek, nip_kepsek: nipKepsek || null }]);
+
+        if (insertErr) {
+          const fallbackRes = await sb.from("sekolah_akun").insert([payload]);
+          insertErr = fallbackRes.error;
+        }
 
         if (insertErr) throw insertErr;
+
+        await syncPrincipalToPengaturan({ npsn, namaSekolah, namaKepsek, nipKepsek });
 
         if (kodePromoFinal) {
           try {
@@ -602,6 +689,7 @@
           `Halo Admin EduMarket.id, saya ingin konfirmasi pendaftaran sekolah:\n` +
           `• Sekolah: ${namaSekolah} (${jenjang})\n` +
           `• NPSN: ${npsn}\n` +
+          `• Kepala Sekolah: ${namaKepsek}${nipKepsek ? ` (NIP: ${nipKepsek})` : ""}\n` +
           `• Username: ${username}\n` +
           `• Penanggung Jawab: ${namaKontak} (${noWa})\n` +
           `• Kode Promo: ${kodePromoFinal || "-"}\n` +
@@ -689,6 +777,8 @@
           username: akun.username,
           nama_sekolah: akun.nama_sekolah,
           jenjang: akun.jenjang,
+          nama_kepsek: akun.nama_kepsek || "",
+          nip_kepsek: akun.nip_kepsek || "",
           kode_promo: akun.kode_promo,
           modul_aktif: akun.modul_aktif || []
         }));
@@ -709,6 +799,8 @@
       localStorage.setItem("SCHOOL_NPSN", akun.npsn);
       localStorage.setItem("EDUMARKET_NPSN", akun.npsn);
       localStorage.setItem("SCHOOL_NAME", akun.nama_sekolah);
+      if (akun.nama_kepsek) localStorage.setItem("PRINCIPAL_NAME", akun.nama_kepsek);
+      if (akun.nip_kepsek) localStorage.setItem("PRINCIPAL_NIP", akun.nip_kepsek);
 
       document.getElementById("auth-section").classList.add("hidden");
       document.getElementById("storefront-section").classList.remove("hidden");
@@ -774,7 +866,7 @@
             </button>
           `;
         } else if (sudahAktif) {
-          const targetUrl = `${item.url}?npsn=${encodeURIComponent(currentSchool.npsn)}`;
+          const targetUrl = buildModuleUrl(item.url, currentSchool.npsn, currentSchool);
           tombolHtml = `
             <a href="${targetUrl}" target="_blank" rel="noopener"
                class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs flex items-center justify-center gap-2 transition shadow">
@@ -842,7 +934,7 @@
       renderEtalase();
 
       const produk = ETALASE_PRODUK.find((p) => p.kode === kodeModul);
-      const linkModul = produk && produk.url ? `${produk.url}?npsn=${encodeURIComponent(currentSchool.npsn)}` : "";
+      const linkModul = produk && produk.url ? buildModuleUrl(produk.url, currentSchool.npsn, currentSchool) : "";
 
       if (isGratis) {
         alert(`Modul "${namaModul}" berhasil diaktifkan GRATIS untuk ${currentSchool.nama_sekolah}.`);
