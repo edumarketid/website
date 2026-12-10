@@ -378,17 +378,17 @@
       return { academicYear: `${year - 1}/${year}`, semester: "Genap" };
     }
 
-    // Penulis tabel adaptif: membuang otomatis kolom yang tidak ada pada tabel tertentu
-    // serta mendukung alias nama kolom (misal kepala_sekolah / nama_kepsek)
+    // Penulis tabel adaptif: otomatis menyesuaikan nama kolom & alias tanpa gagal
     async function safeWriteTable(tableName, payloadObj, matchEq = {}) {
       let workingPayload = { ...payloadObj };
       const matchEntries = Object.entries(matchEq || {});
       const aliasMap = {
         nama_kepsek: ["kepala_sekolah", "nama_kepala_sekolah"],
-        nip_kepsek: ["nip_kepala_sekolah"]
+        nip_kepsek: ["nip_kepala_sekolah"],
+        nama_pic: ["nama_kontak", "penanggung_jawab"]
       };
 
-      for (let attempt = 0; attempt < 14; attempt++) {
+      for (let attempt = 0; attempt < 16; attempt++) {
         let res;
 
         if (matchEntries.length > 0) {
@@ -456,7 +456,7 @@
       } catch (_) {}
     }
 
-    // Menyelaraskan data sekolah, sekolah_portal (pin_akses), dan sekolah_modul secara otomatis
+    // Menyelaraskan data sekolah (dengan nama_pic), sekolah_portal (pin_akses), dan sekolah_modul (dengan sekolah_id)
     async function syncAllSchoolTables({
       npsn,
       namaSekolah,
@@ -478,8 +478,9 @@
       let resolvedPin = String(pinAkses || "").trim();
       let resolvedKepsek = String(namaKepsek || "").trim();
       let resolvedNipKepsek = String(nipKepsek || "").trim();
+      let resolvedKontak = String(namaKontak || "").trim();
+      let resolvedWa = String(noWa || "").trim();
 
-      // Ambil data yang sudah ada di sekolah_portal jika ada field yang kosong saat dipanggil ulang
       try {
         const { data: existingPortal } = await sb
           .from("sekolah_portal")
@@ -492,20 +493,21 @@
             resolvedPin = String(existingPortal.pin_akses).trim();
           }
           if (!resolvedKepsek) {
-            resolvedKepsek = String(
-              existingPortal.nama_kepsek || existingPortal.kepala_sekolah || ""
-            ).trim();
+            resolvedKepsek = String(existingPortal.nama_kepsek || existingPortal.kepala_sekolah || "").trim();
           }
           if (!resolvedNipKepsek) {
-            resolvedNipKepsek = String(
-              existingPortal.nip_kepsek || existingPortal.nip_kepala_sekolah || ""
-            ).trim();
+            resolvedNipKepsek = String(existingPortal.nip_kepsek || existingPortal.nip_kepala_sekolah || "").trim();
+          }
+          if (!resolvedKontak) {
+            resolvedKontak = String(existingPortal.nama_kontak || existingPortal.nama_pic || "").trim();
+          }
+          if (!resolvedWa) {
+            resolvedWa = String(existingPortal.no_wa || "").trim();
           }
         }
       } catch (_) {}
 
-      // Jika di sekolah_portal masih kosong, cek dari sekolah_akun
-      if (!resolvedKepsek || !resolvedNipKepsek) {
+      if (!resolvedKepsek || !resolvedNipKepsek || !resolvedKontak || !resolvedWa) {
         try {
           const { data: existingAkun } = await sb
             .from("sekolah_akun")
@@ -514,14 +516,16 @@
             .maybeSingle();
           if (existingAkun) {
             if (!resolvedKepsek) {
-              resolvedKepsek = String(
-                existingAkun.nama_kepsek || existingAkun.kepala_sekolah || ""
-              ).trim();
+              resolvedKepsek = String(existingAkun.nama_kepsek || existingAkun.kepala_sekolah || "").trim();
             }
             if (!resolvedNipKepsek) {
-              resolvedNipKepsek = String(
-                existingAkun.nip_kepsek || existingAkun.nip_kepala_sekolah || ""
-              ).trim();
+              resolvedNipKepsek = String(existingAkun.nip_kepsek || existingAkun.nip_kepala_sekolah || "").trim();
+            }
+            if (!resolvedKontak) {
+              resolvedKontak = String(existingAkun.nama_kontak || existingAkun.nama_pic || "").trim();
+            }
+            if (!resolvedWa) {
+              resolvedWa = String(existingAkun.no_wa || "").trim();
             }
           }
         } catch (_) {}
@@ -531,7 +535,7 @@
         resolvedPin = generateAccessPin6Digit();
       }
 
-      // 1. Tabel sekolah (profil master sekolah)
+      // 1. Tabel sekolah (sertakan nama_pic untuk memenuhi NOT NULL constraint)
       const resSekolah = await safeWriteTable(
         "sekolah",
         {
@@ -540,7 +544,9 @@
           jenjang: jenjang || null,
           nama_kepsek: resolvedKepsek || null,
           nip_kepsek: resolvedNipKepsek || null,
-          no_wa: noWa || null
+          nama_pic: resolvedKontak || resolvedKepsek || "-",
+          nama_kontak: resolvedKontak || null,
+          no_wa: resolvedWa || null
         },
         { npsn: cleanNpsn }
       );
@@ -548,18 +554,46 @@
         errors.push(`sekolah: ${resSekolah.error.message}`);
       }
 
-      // 2. Tabel sekolah_portal (data portal + pin_akses + kepala sekolah)
+      // Ambil sekolah_id dari tabel sekolah agar bisa disimpan ke sekolah_modul
+      let sekolahId = null;
+      if (Array.isArray(resSekolah.data) && resSekolah.data[0] && resSekolah.data[0].id != null) {
+        sekolahId = resSekolah.data[0].id;
+      } else {
+        try {
+          const { data: rowSekolah } = await sb
+            .from("sekolah")
+            .select("id")
+            .eq("npsn", cleanNpsn)
+            .maybeSingle();
+          if (rowSekolah && rowSekolah.id != null) sekolahId = rowSekolah.id;
+        } catch (_) {}
+      }
+
+      if (sekolahId == null) {
+        try {
+          const { data: rowAkun } = await sb
+            .from("sekolah_akun")
+            .select("id")
+            .eq("npsn", cleanNpsn)
+            .maybeSingle();
+          if (rowAkun && rowAkun.id != null) sekolahId = rowAkun.id;
+        } catch (_) {}
+      }
+
+      // 2. Tabel sekolah_portal (menyimpan pin_akses & kepala sekolah)
       const resPortal = await safeWriteTable(
         "sekolah_portal",
         {
           npsn: cleanNpsn,
+          sekolah_id: sekolahId,
           nama_sekolah: namaSekolah,
           jenjang: jenjang || null,
           username: username || null,
           nama_kepsek: resolvedKepsek || null,
           nip_kepsek: resolvedNipKepsek || null,
-          nama_kontak: namaKontak || null,
-          no_wa: noWa || null,
+          nama_kontak: resolvedKontak || null,
+          nama_pic: resolvedKontak || null,
+          no_wa: resolvedWa || null,
           kode_promo: kodePromo || null,
           status_akun: statusAkun,
           pin_akses: resolvedPin
@@ -570,13 +604,14 @@
         errors.push(`sekolah_portal: ${resPortal.error.message}`);
       }
 
-      // 3. Tabel sekolah_modul (status per modul + pin_akses agar PIN siap dipakai modul)
+      // 3. Tabel sekolah_modul (sertakan sekolah_id & pin_akses)
       for (const p of ETALASE_PRODUK) {
         const isOn = Array.isArray(modulAktif) ? modulAktif.includes(p.kode) : false;
         const resMod = await safeWriteTable(
           "sekolah_modul",
           {
             npsn: cleanNpsn,
+            sekolah_id: sekolahId,
             kode_modul: p.kode,
             nama_modul: p.nama,
             aktif: isOn,
@@ -592,6 +627,7 @@
 
       return {
         pin: resolvedPin,
+        sekolahId,
         namaKepsek: resolvedKepsek,
         nipKepsek: resolvedNipKepsek,
         ok: errors.length === 0,
@@ -708,7 +744,6 @@
       const npsn = String(akun?.npsn || "").trim();
       if (!npsn) return;
 
-      // Selaraskan otomatis ke sekolah, sekolah_portal, dan sekolah_modul saat masuk etalase
       const synced = await syncAllSchoolTables({
         npsn,
         namaSekolah: akun.nama_sekolah,
@@ -716,7 +751,7 @@
         namaKepsek: akun.nama_kepsek || akun.kepala_sekolah || "",
         nipKepsek: akun.nip_kepsek || akun.nip_kepala_sekolah || "",
         username: akun.username,
-        namaKontak: akun.nama_kontak,
+        namaKontak: akun.nama_kontak || akun.nama_pic || "",
         noWa: akun.no_wa,
         kodePromo: akun.kode_promo,
         modulAktif: akun.modul_aktif || [],
