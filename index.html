@@ -370,10 +370,41 @@
       return String((arr[0] % 900000) + 100000);
     }
 
+    // Menghasilkan PIN 6 digit yang belum dipakai sekolah lain di public.sekolah_portal (unique pin_akses)
+    async function generateUniquePortalPin(excludeNpsn = "") {
+      for (let i = 0; i < 15; i++) {
+        const candidate = generateAccessPin6Digit();
+        try {
+          const { data } = await sb
+            .from("sekolah_portal")
+            .select("npsn, pin_akses")
+            .eq("pin_akses", candidate)
+            .maybeSingle();
+
+          if (!data || (excludeNpsn && String(data.npsn || "").trim() === String(excludeNpsn).trim())) {
+            return candidate;
+          }
+        } catch (_) {
+          return candidate;
+        }
+      }
+      return generateAccessPin6Digit();
+    }
+
     function normalizeJenjangForFk(rawJenjang) {
       const val = String(rawJenjang || "SMK").trim();
       if (val === "MA/MTs/MI") return "MA";
       return val || "SMK";
+    }
+
+    function mapModulToPaketAktif(modulAktif = []) {
+      const list = Array.isArray(modulAktif) ? modulAktif : [];
+      const mapped = list.map((m) => {
+        const up = String(m || "").toUpperCase();
+        if (up === "ABSENSI_QR" || up === "ABSENSI") return "absensi";
+        return String(m || "").toLowerCase();
+      }).filter(Boolean);
+      return mapped.length > 0 ? Array.from(new Set(mapped)) : ["absensi"];
     }
 
     function computeAutoAcademicPeriod(dateObj = new Date()) {
@@ -396,7 +427,7 @@
         no_wa_pic: ["no_wa"]
       };
 
-      for (let attempt = 0; attempt < 20; attempt++) {
+      for (let attempt = 0; attempt < 22; attempt++) {
         let res;
 
         if (matchEntries.length > 0) {
@@ -439,6 +470,16 @@
               }
             }
           }
+          continue;
+        }
+
+        // Jika melanggar unique pin_akses pada sekolah_portal, generate ulang PIN unik lalu coba lagi
+        if (
+          tableName === "sekolah_portal" &&
+          /pin_akses/i.test(msg) &&
+          (/unique/i.test(msg) || /duplicate/i.test(msg))
+        ) {
+          workingPayload.pin_akses = await generateUniquePortalPin(workingPayload.npsn || "");
           continue;
         }
 
@@ -519,7 +560,6 @@
       let resolvedJenjang = normalizeJenjangForFk(jenjang);
       let existingExpiry = null;
 
-      // Cek baris sekolah_portal yang sudah ada agar PIN lama tetap dipertahankan bila sudah ada
       try {
         const { data: existingPortal } = await sb
           .from("sekolah_portal")
@@ -531,10 +571,11 @@
           if (!resolvedPin && existingPortal.pin_akses) {
             resolvedPin = String(existingPortal.pin_akses).trim();
           }
-          if (!resolvedKepsek) resolvedKepsek = String(existingPortal.nama_kepsek || existingPortal.kepala_sekolah || "").trim();
+          if (!resolvedKepsek) resolvedKepsek = String(existingPortal.nama_kepsek || "").trim();
           if (!resolvedNipKepsek) resolvedNipKepsek = String(existingPortal.nip_kepsek || "").trim();
-          if (!resolvedKontak) resolvedKontak = String(existingPortal.nama_kontak || existingPortal.nama_pic || "").trim();
-          if (!resolvedWa) resolvedWa = String(existingPortal.no_wa_pic || existingPortal.no_wa || "").trim();
+          if (!resolvedKontak) resolvedKontak = String(existingPortal.nama_kontak || "").trim();
+          if (!resolvedWa) resolvedWa = String(existingPortal.no_wa || "").trim();
+          if (existingPortal.expired_at) existingExpiry = existingPortal.expired_at;
         }
       } catch (_) {}
 
@@ -551,21 +592,26 @@
           if (!resolvedKontak) resolvedKontak = String(existingSekolah.nama_pic || "").trim();
           if (!resolvedWa) resolvedWa = String(existingSekolah.no_wa_pic || existingSekolah.no_wa || "").trim();
           if (!jenjang && existingSekolah.jenjang) resolvedJenjang = normalizeJenjangForFk(existingSekolah.jenjang);
-          if (existingSekolah.masa_berlaku_hingga) existingExpiry = existingSekolah.masa_berlaku_hingga;
+          if (!existingExpiry && existingSekolah.masa_berlaku_hingga) {
+            existingExpiry = existingSekolah.masa_berlaku_hingga;
+          }
         }
       } catch (_) {}
 
       if (!resolvedPin) {
-        resolvedPin = generateAccessPin6Digit();
+        resolvedPin = await generateUniquePortalPin(cleanNpsn);
       }
 
       const finalPicName = resolvedKontak || resolvedKepsek || "Operator Sekolah";
       const finalPicWa = resolvedWa || "080000000000";
-      const schoolStatus = String(statusAkun || "PENDING").toUpperCase() === "AKTIF" ? "aktif" : "pending";
-      const portalStatus = String(statusAkun || "PENDING").toUpperCase();
-      const defaultExpiry = existingExpiry || new Date(Date.now() + 14 * 24 * 60 * 60 * 1000).toISOString();
+      const upperStatus = String(statusAkun || "PENDING").toUpperCase();
+      const schoolStatus = upperStatus === "AKTIF" ? "aktif" : "pending";
+      const defaultExpiryDate = existingExpiry
+        ? String(existingExpiry).slice(0, 10)
+        : new Date(Date.now() + 14 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
+      const defaultExpiryTs = existingExpiry || new Date(Date.now() + 14 * 24 * 60 * 60 * 1000).toISOString();
 
-      // 1. Tulis ke tabel `sekolah`
+      // 1. Tabel `sekolah`
       const resSekolah = await safeWriteTable(
         "sekolah",
         {
@@ -575,7 +621,7 @@
           nama_pic: finalPicName,
           no_wa_pic: finalPicWa,
           status_akun: schoolStatus,
-          masa_berlaku_hingga: defaultExpiry,
+          masa_berlaku_hingga: defaultExpiryTs,
           nama_kepsek: resolvedKepsek || null,
           nip_kepsek: resolvedNipKepsek || null,
           no_wa: resolvedWa || null
@@ -586,7 +632,6 @@
         errors.push(`sekolah: ${resSekolah.error.message}`);
       }
 
-      // Ambil UUID `sekolah.id`
       let sekolahId = null;
       if (Array.isArray(resSekolah.data) && resSekolah.data[0] && resSekolah.data[0].id) {
         sekolahId = resSekolah.data[0].id;
@@ -601,32 +646,35 @@
         } catch (_) {}
       }
 
-      // 2. Tulis ke tabel `sekolah_portal` (prioritas utama agar selalu terisi)
+      // 2. Tabel `sekolah_portal` (selaras 100% dengan DDL: npsn, nama_sekolah, pin_akses, paket_aktif, status_langganan, expired_at, jenjang, username, nama_kepsek, nip_kepsek, nama_kontak, no_wa, kode_promo, status_akun)
+      const paketAktif = mapModulToPaketAktif(modulAktif);
       const resPortal = await safeWriteTable(
         "sekolah_portal",
         {
           npsn: cleanNpsn,
-          sekolah_id: sekolahId,
           nama_sekolah: namaSekolah,
+          pin_akses: resolvedPin,
+          paket_aktif: paketAktif,
+          status_langganan: upperStatus === "AKTIF" ? "AKTIF" : "PENDING",
+          expired_at: defaultExpiryDate,
           jenjang: resolvedJenjang,
           username: username || null,
           nama_kepsek: resolvedKepsek || null,
           nip_kepsek: resolvedNipKepsek || null,
-          nama_kontak: resolvedKontak || null,
-          nama_pic: finalPicName,
-          no_wa: resolvedWa || null,
-          no_wa_pic: finalPicWa,
+          nama_kontak: resolvedKontak || finalPicName,
+          no_wa: resolvedWa || finalPicWa,
           kode_promo: kodePromo || null,
-          status_akun: portalStatus,
-          pin_akses: resolvedPin
+          status_akun: upperStatus
         },
         { npsn: cleanNpsn }
       );
       if (!resPortal.ok && resPortal.error) {
         errors.push(`sekolah_portal: ${resPortal.error.message}`);
+      } else if (Array.isArray(resPortal.data) && resPortal.data[0] && resPortal.data[0].pin_akses) {
+        resolvedPin = String(resPortal.data[0].pin_akses).trim();
       }
 
-      // 3. Tulis ke tabel `sekolah_modul`
+      // 3. Tabel `sekolah_modul`
       if (!sekolahId) {
         errors.push("sekolah_modul: sekolah_id (uuid) tidak tersedia");
       } else {
@@ -1026,7 +1074,7 @@
           return;
         }
 
-        const generatedPin = generateAccessPin6Digit();
+        const uniquePin = await generateUniquePortalPin(npsn);
         const passwordHash = await hashPassword(password);
 
         const payload = {
@@ -1059,7 +1107,7 @@
           noWa,
           kodePromo: kodePromoFinal,
           modulAktif: [],
-          pinAkses: generatedPin,
+          pinAkses: uniquePin,
           statusAkun: "PENDING"
         });
 
@@ -1370,7 +1418,7 @@
         return;
       }
 
-      const activePin = schoolPortalPin || generateAccessPin6Digit();
+      const activePin = schoolPortalPin || (await generateUniquePortalPin(currentSchool.npsn));
       schoolPortalPin = activePin;
 
       await syncAllSchoolTables({
