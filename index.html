@@ -362,6 +362,12 @@
       if (fallback) fallback.classList.remove("hidden");
     }
 
+    function generateAccessPin6Digit() {
+      const arr = new Uint32Array(1);
+      crypto.getRandomValues(arr);
+      return String((arr[0] % 900000) + 100000);
+    }
+
     function computeAutoAcademicPeriod(dateObj = new Date()) {
       const dt = dateObj instanceof Date && !isNaN(dateObj.getTime()) ? dateObj : new Date();
       const year = dt.getFullYear();
@@ -398,10 +404,14 @@
       namaKontak,
       noWa,
       kodePromo,
-      modulAktif = []
+      modulAktif = [],
+      pinAkses = "",
+      statusAkun = "PENDING"
     }) {
       const cleanNpsn = String(npsn || "").trim();
-      if (!cleanNpsn) return;
+      if (!cleanNpsn) return "";
+
+      const finalPin = String(pinAkses || "").trim() || generateAccessPin6Digit();
 
       const portalPayload = {
         npsn: cleanNpsn,
@@ -413,7 +423,8 @@
         nama_kontak: namaKontak || null,
         no_wa: noWa || null,
         kode_promo: kodePromo || null,
-        status_akun: "PENDING"
+        status_akun: statusAkun,
+        pin_akses: finalPin
       };
 
       let { error: portalErr } = await sb
@@ -424,7 +435,12 @@
         const retryPortal = await sb
           .from("sekolah_portal")
           .upsert(
-            { npsn: cleanNpsn, nama_sekolah: namaSekolah, jenjang: jenjang || null },
+            {
+              npsn: cleanNpsn,
+              nama_sekolah: namaSekolah,
+              jenjang: jenjang || null,
+              pin_akses: finalPin
+            },
             { onConflict: "npsn" }
           );
         portalErr = retryPortal.error;
@@ -440,7 +456,8 @@
           npsn: cleanNpsn,
           kode_modul: p.kode,
           aktif: isOn,
-          status_modul: isOn ? "AKTIF" : "NONAKTIF"
+          status_modul: isOn ? "AKTIF" : "NONAKTIF",
+          pin_akses: finalPin
         };
       });
 
@@ -467,6 +484,8 @@
       if (modulErr) {
         console.warn("Gagal sinkronisasi sekolah_modul:", modulErr.message);
       }
+
+      return finalPin;
     }
 
     function buildModuleUrl(baseUrl, npsn, akun = null) {
@@ -534,9 +553,98 @@
 
     let currentSchool = null;
     let appliedPromo = null;
+    let schoolModulesMap = {};
+    let schoolPortalPin = "";
 
     function formatRupiah(num) {
       return "Rp" + Number(num || 0).toLocaleString("id-ID");
+    }
+
+    function escapeAttr(val) {
+      return String(val || "")
+        .replace(/&/g, "&amp;")
+        .replace(/"/g, "&quot;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;");
+    }
+
+    async function copyModulePin(pinText, btnEl) {
+      const cleanPin = String(pinText || "").trim();
+      if (!cleanPin) return;
+      try {
+        await navigator.clipboard.writeText(cleanPin);
+      } catch (_) {
+        const tmp = document.createElement("input");
+        tmp.value = cleanPin;
+        document.body.appendChild(tmp);
+        tmp.select();
+        document.execCommand("copy");
+        document.body.removeChild(tmp);
+      }
+      if (btnEl) {
+        const prevHtml = btnEl.innerHTML;
+        btnEl.innerHTML = `<i class="fa-solid fa-check"></i> Tersalin`;
+        setTimeout(() => {
+          btnEl.innerHTML = prevHtml;
+        }, 1600);
+      }
+    }
+
+    async function loadSchoolPortalAndModulePins(akun) {
+      schoolModulesMap = {};
+      schoolPortalPin = String(akun?.pin_akses || "").trim();
+
+      const npsn = String(akun?.npsn || "").trim();
+      if (!npsn) return;
+
+      try {
+        const { data: portalRow } = await sb
+          .from("sekolah_portal")
+          .select("pin_akses, status_akun")
+          .eq("npsn", npsn)
+          .maybeSingle();
+
+        if (portalRow && portalRow.pin_akses) {
+          schoolPortalPin = String(portalRow.pin_akses).trim();
+        }
+      } catch (_) {}
+
+      try {
+        const { data: modRows } = await sb
+          .from("sekolah_modul")
+          .select("kode_modul, aktif, status_modul, pin_akses")
+          .eq("npsn", npsn);
+
+        if (Array.isArray(modRows)) {
+          modRows.forEach((row) => {
+            if (!row || !row.kode_modul) return;
+            schoolModulesMap[row.kode_modul] = {
+              aktif: Boolean(row.aktif) || String(row.status_modul || "").toUpperCase() === "AKTIF",
+              status_modul: row.status_modul || "",
+              pin_akses: String(row.pin_akses || "").trim()
+            };
+            if (!schoolPortalPin && row.pin_akses) {
+              schoolPortalPin = String(row.pin_akses).trim();
+            }
+          });
+        }
+      } catch (_) {}
+
+      if (!schoolPortalPin && String(akun?.status_akun || "").toUpperCase() === "AKTIF") {
+        schoolPortalPin = await syncPortalAndModules({
+          npsn,
+          namaSekolah: akun.nama_sekolah,
+          jenjang: akun.jenjang,
+          namaKepsek: akun.nama_kepsek,
+          nipKepsek: akun.nip_kepsek,
+          username: akun.username,
+          namaKontak: akun.nama_kontak,
+          noWa: akun.no_wa,
+          kodePromo: akun.kode_promo,
+          modulAktif: akun.modul_aktif || [],
+          statusAkun: akun.status_akun || "AKTIF"
+        });
+      }
     }
 
     function showAuthAlert(message, type = "info") {
@@ -733,6 +841,7 @@
           return;
         }
 
+        const generatedPin = generateAccessPin6Digit();
         const passwordHash = await hashPassword(password);
         const payload = {
           npsn,
@@ -749,7 +858,14 @@
 
         let { error: insertErr } = await sb
           .from("sekolah_akun")
-          .insert([{ ...payload, nama_kepsek: namaKepsek, nip_kepsek: nipKepsek || null }]);
+          .insert([{ ...payload, nama_kepsek: namaKepsek, nip_kepsek: nipKepsek || null, pin_akses: generatedPin }]);
+
+        if (insertErr) {
+          const secondTry = await sb
+            .from("sekolah_akun")
+            .insert([{ ...payload, nama_kepsek: namaKepsek, nip_kepsek: nipKepsek || null }]);
+          insertErr = secondTry.error;
+        }
 
         if (insertErr) {
           const fallbackRes = await sb.from("sekolah_akun").insert([payload]);
@@ -768,7 +884,9 @@
           namaKontak,
           noWa,
           kodePromo: kodePromoFinal,
-          modulAktif: []
+          modulAktif: [],
+          pinAkses: generatedPin,
+          statusAkun: "PENDING"
         });
 
         await syncPrincipalToPengaturan({ npsn, namaSekolah, namaKepsek, nipKepsek });
@@ -877,7 +995,7 @@
           modul_aktif: akun.modul_aktif || []
         }));
 
-        openStorefront(akun, promoObj);
+        await openStorefront(akun, promoObj);
       } catch (err) {
         showAuthAlert(`Gagal masuk: ${err.message}`, "error");
       } finally {
@@ -922,6 +1040,7 @@
         statusNote.textContent = "Tarif normal berlaku untuk aktivasi modul baru.";
       }
 
+      await loadSchoolPortalAndModulePins(akun);
       renderEtalase();
     }
 
@@ -936,9 +1055,12 @@
     function renderEtalase() {
       const grid = document.getElementById("product-grid");
       const aktifList = Array.isArray(currentSchool.modul_aktif) ? currentSchool.modul_aktif : [];
+      const isApprovedSchool = String(currentSchool.status_akun || "").toUpperCase() === "AKTIF";
 
       grid.innerHTML = ETALASE_PRODUK.map((item) => {
-        const sudahAktif = aktifList.includes(item.kode);
+        const modMeta = schoolModulesMap[item.kode] || null;
+        const sudahAktif = aktifList.includes(item.kode) || Boolean(modMeta && modMeta.aktif);
+        const pinModul = (modMeta && modMeta.pin_akses) || schoolPortalPin || "";
         const { hargaAkhir, isGratis } = hitungHargaPromo(item.hargaNormal);
 
         let hargaHtml = `<div class="text-base font-black text-slate-900">${formatRupiah(hargaAkhir)} <span class="text-xs font-medium text-slate-400">/ tahun</span></div>`;
@@ -948,6 +1070,24 @@
             <div class="text-base font-black ${isGratis ? "text-emerald-600" : "text-amber-700"}">
               ${isGratis ? "GRATIS" : formatRupiah(hargaAkhir)}
               <span class="text-[11px] font-semibold text-slate-500">/ tahun</span>
+            </div>
+          `;
+        }
+
+        let pinBoxHtml = "";
+        if (isApprovedSchool && item.tersedia && sudahAktif && pinModul) {
+          pinBoxHtml = `
+            <div class="p-2.5 rounded-2xl bg-emerald-50/90 border border-emerald-200 flex items-center justify-between gap-2">
+              <div class="min-w-0">
+                <span class="block text-[10px] font-bold uppercase tracking-wider text-emerald-700">
+                  <i class="fa-solid fa-key mr-1"></i> PIN Akses Sekolah
+                </span>
+                <span class="block font-mono text-sm font-black tracking-widest text-slate-900">${escapeAttr(pinModul)}</span>
+              </div>
+              <button type="button" onclick="copyModulePin('${escapeAttr(pinModul)}', this)"
+                class="px-2.5 py-1.5 rounded-xl bg-white hover:bg-emerald-100 text-emerald-800 border border-emerald-300 text-[11px] font-extrabold transition flex-shrink-0">
+                <i class="fa-regular fa-copy mr-1"></i> Salin PIN
+              </button>
             </div>
           `;
         }
@@ -999,6 +1139,7 @@
 
             <div class="pt-3 border-t border-slate-100 space-y-3">
               <div>${hargaHtml}</div>
+              ${pinBoxHtml}
               ${tombolHtml}
             </div>
           </article>
@@ -1020,6 +1161,9 @@
         return;
       }
 
+      const activePin = schoolPortalPin || generateAccessPin6Digit();
+      schoolPortalPin = activePin;
+
       try {
         await sb
           .from("sekolah_modul")
@@ -1028,11 +1172,33 @@
               npsn: currentSchool.npsn,
               kode_modul: kodeModul,
               aktif: true,
-              status_modul: "AKTIF"
+              status_modul: "AKTIF",
+              pin_akses: activePin
             },
             { onConflict: "npsn,kode_modul" }
           );
       } catch (_) {}
+
+      try {
+        await sb
+          .from("sekolah_portal")
+          .upsert(
+            {
+              npsn: currentSchool.npsn,
+              nama_sekolah: currentSchool.nama_sekolah,
+              jenjang: currentSchool.jenjang || null,
+              status_akun: currentSchool.status_akun || "AKTIF",
+              pin_akses: activePin
+            },
+            { onConflict: "npsn" }
+          );
+      } catch (_) {}
+
+      schoolModulesMap[kodeModul] = {
+        aktif: true,
+        status_modul: "AKTIF",
+        pin_akses: activePin
+      };
 
       currentSchool.modul_aktif = aktifBaru;
       const savedSession = JSON.parse(localStorage.getItem("EDUMARKET_SESSION") || "{}");
@@ -1045,14 +1211,14 @@
       const linkModul = produk && produk.url ? buildModuleUrl(produk.url, currentSchool.npsn, currentSchool) : "";
 
       if (isGratis) {
-        alert(`Modul "${namaModul}" berhasil diaktifkan GRATIS untuk ${currentSchool.nama_sekolah}.`);
+        alert(`Modul "${namaModul}" berhasil diaktifkan GRATIS untuk ${currentSchool.nama_sekolah}.\nPIN Akses Sekolah: ${activePin}`);
       } else {
         const waMsg = encodeURIComponent(
           `Halo Admin EduMarket.id, sekolah kami (${currentSchool.nama_sekolah} / NPSN ${currentSchool.npsn}) ` +
           `memilih produk ${namaModul} (${formatRupiah(hargaAkhir)}). Mohon panduan aktivasi/pembayaran.`
         );
         const bukaWa = confirm(
-          `Produk "${namaModul}" dipilih (${formatRupiah(hargaAkhir)}).\nKlik OK untuk konfirmasi ke WA Admin sekarang.`
+          `Produk "${namaModul}" dipilih (${formatRupiah(hargaAkhir)}).\nPIN Akses Sekolah: ${activePin}\nKlik OK untuk konfirmasi ke WA Admin sekarang.`
         );
         if (bukaWa) {
           window.open(`https://wa.me/${ADMIN_WA_NUMBER}?text=${waMsg}`, "_blank", "noopener");
@@ -1068,6 +1234,8 @@
       localStorage.removeItem("EDUMARKET_SESSION");
       currentSchool = null;
       appliedPromo = null;
+      schoolModulesMap = {};
+      schoolPortalPin = "";
       document.getElementById("storefront-section").classList.add("hidden");
       document.getElementById("session-bar").classList.add("hidden");
       document.getElementById("session-bar").classList.remove("flex");
@@ -1099,7 +1267,7 @@
               .maybeSingle();
             promoObj = pData || { kode: akun.kode_promo, potongan_persen: 0, keterangan: "" };
           }
-          openStorefront(akun, promoObj);
+          await openStorefront(akun, promoObj);
         } else {
           logoutSchool();
         }
