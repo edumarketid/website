@@ -44,7 +44,7 @@ body {
   position: sticky;
   top: 0;
   z-index: 100;
-  background: rgba(255, 255, 255, 0.92);
+  background: rgba(255, 255, 255, 0.94);
   backdrop-filter: blur(10px);
   border-bottom: 1px solid var(--border);
 }
@@ -115,7 +115,7 @@ body {
   display: none;
   flex-direction: column;
   gap: 5px;
-  background: none;
+  background: #fff;
   border: 1px solid var(--border);
   padding: 9px;
   border-radius: 10px;
@@ -157,7 +157,7 @@ body {
 .btn-full {
   width: 100%;
   padding: 12px 18px;
-  margin-top: 10px;
+  margin-top: 12px;
   font-size: 0.94rem;
 }
 
@@ -185,6 +185,10 @@ body {
   background: #fff;
   color: var(--primary);
   border: 1px solid #bfdbfe;
+}
+
+.btn-outline:hover {
+  background: #eff6ff;
 }
 
 /* HERO */
@@ -429,6 +433,8 @@ body {
 .prod-badge.blue { background: #dbeafe; color: #1e40af; }
 .prod-badge.indigo { background: #e0e7ff; color: #3730a3; }
 .prod-badge.teal { background: #ccfbf1; color: #0f766e; }
+.prod-badge.emerald { background: #d1fae5; color: #065f46; }
+.prod-badge.cyan { background: #cffafe; color: #155e75; }
 .prod-badge.amber { background: #fef3c7; color: #92400e; }
 .prod-badge.rose { background: #ffe4e6; color: #9f1239; }
 
@@ -570,21 +576,34 @@ body {
   color: var(--muted);
 }
 
-label {
+.order-form-card label,
+.modal-body .form-group > label,
+.modal-body > form > label {
   display: block;
   font-size: 0.86rem;
   font-weight: 700;
   margin: 12px 0 6px;
 }
 
-input,
-select {
+.order-form-card input,
+.order-form-card select,
+.modal-body input,
+.modal-body select {
   width: 100%;
   padding: 10px 12px;
   border: 1px solid var(--border);
   border-radius: 10px;
   font-family: inherit;
   font-size: 0.93rem;
+  background: #fff;
+}
+
+.order-form-card input:focus,
+.order-form-card select:focus,
+.modal-body input:focus,
+.modal-body select:focus {
+  outline: none;
+  border-color: var(--primary);
 }
 
 /* JENJANG */
@@ -664,6 +683,7 @@ select {
   font-size: 1.3rem;
   line-height: 1;
   cursor: pointer;
+  flex-shrink: 0;
 }
 
 .modal-body {
@@ -799,9 +819,28 @@ select {
     align-items: flex-start;
     padding: 18px 4%;
     border-bottom: 1px solid var(--border);
+    box-shadow: var(--shadow);
   }
 
   .nav-menu.open {
     display: flex;
+  }
+}
+
+@media (max-width: 540px) {
+  .hero {
+    padding: 44px 0 40px;
+  }
+
+  .section {
+    padding: 52px 0;
+  }
+
+  .hero-buttons .btn {
+    width: 100%;
+  }
+
+  .active-school-head {
+    flex-direction: column;
   }
 }
