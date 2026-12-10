@@ -388,6 +388,87 @@
       } catch (_) {}
     }
 
+    async function syncPortalAndModules({
+      npsn,
+      namaSekolah,
+      jenjang,
+      namaKepsek,
+      nipKepsek,
+      username,
+      namaKontak,
+      noWa,
+      kodePromo,
+      modulAktif = []
+    }) {
+      const cleanNpsn = String(npsn || "").trim();
+      if (!cleanNpsn) return;
+
+      const portalPayload = {
+        npsn: cleanNpsn,
+        nama_sekolah: namaSekolah,
+        jenjang: jenjang || null,
+        username: username || null,
+        nama_kepsek: namaKepsek || null,
+        nip_kepsek: nipKepsek || null,
+        nama_kontak: namaKontak || null,
+        no_wa: noWa || null,
+        kode_promo: kodePromo || null,
+        status_akun: "PENDING"
+      };
+
+      let { error: portalErr } = await sb
+        .from("sekolah_portal")
+        .upsert(portalPayload, { onConflict: "npsn" });
+
+      if (portalErr) {
+        const retryPortal = await sb
+          .from("sekolah_portal")
+          .upsert(
+            { npsn: cleanNpsn, nama_sekolah: namaSekolah, jenjang: jenjang || null },
+            { onConflict: "npsn" }
+          );
+        portalErr = retryPortal.error;
+      }
+
+      if (portalErr) {
+        console.warn("Gagal upsert sekolah_portal:", portalErr.message);
+      }
+
+      const modulRows = ETALASE_PRODUK.map((p) => {
+        const isOn = Array.isArray(modulAktif) ? modulAktif.includes(p.kode) : false;
+        return {
+          npsn: cleanNpsn,
+          kode_modul: p.kode,
+          aktif: isOn,
+          status_modul: isOn ? "AKTIF" : "NONAKTIF"
+        };
+      });
+
+      let { error: modulErr } = await sb
+        .from("sekolah_modul")
+        .upsert(modulRows, { onConflict: "npsn,kode_modul" });
+
+      if (modulErr) {
+        const { data: existingMod } = await sb
+          .from("sekolah_modul")
+          .select("kode_modul")
+          .eq("npsn", cleanNpsn);
+
+        const existingSet = new Set((existingMod || []).map((r) => r.kode_modul));
+        const toInsert = modulRows.filter((r) => !existingSet.has(r.kode_modul));
+        if (toInsert.length > 0) {
+          const insRes = await sb.from("sekolah_modul").insert(toInsert);
+          modulErr = insRes.error;
+        } else {
+          modulErr = null;
+        }
+      }
+
+      if (modulErr) {
+        console.warn("Gagal sinkronisasi sekolah_modul:", modulErr.message);
+      }
+    }
+
     function buildModuleUrl(baseUrl, npsn, akun = null) {
       if (!baseUrl) return "";
       const params = new URLSearchParams({ npsn: npsn || "" });
@@ -677,6 +758,19 @@
 
         if (insertErr) throw insertErr;
 
+        await syncPortalAndModules({
+          npsn,
+          namaSekolah,
+          jenjang,
+          namaKepsek,
+          nipKepsek,
+          username,
+          namaKontak,
+          noWa,
+          kodePromo: kodePromoFinal,
+          modulAktif: []
+        });
+
         await syncPrincipalToPengaturan({ npsn, namaSekolah, namaKepsek, nipKepsek });
 
         if (kodePromoFinal) {
@@ -925,6 +1019,20 @@
         alert("Gagal mengaktifkan produk: " + error.message);
         return;
       }
+
+      try {
+        await sb
+          .from("sekolah_modul")
+          .upsert(
+            {
+              npsn: currentSchool.npsn,
+              kode_modul: kodeModul,
+              aktif: true,
+              status_modul: "AKTIF"
+            },
+            { onConflict: "npsn,kode_modul" }
+          );
+      } catch (_) {}
 
       currentSchool.modul_aktif = aktifBaru;
       const savedSession = JSON.parse(localStorage.getItem("EDUMARKET_SESSION") || "{}");
