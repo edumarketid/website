@@ -1,904 +1,1579 @@
-// Toggle Menu Mobile
-const menuToggle = document.getElementById("menuToggle");
-const navMenu = document.getElementById("navMenu");
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EduMarket.id — Portal & Etalase Digitalisasi Sekolah</title>
+  <link rel="icon" type="image/png" href="./icon-edumarketid.png" />
+  <link rel="shortcut icon" type="image/png" href="./icon-edumarketid.png" />
+  <link rel="apple-touch-icon" href="./icon-edumarketid.png" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body class="min-h-screen bg-slate-100 text-slate-800 antialiased">
 
-if (menuToggle && navMenu) {
-  menuToggle.addEventListener("click", () => navMenu.classList.toggle("open"));
-  navMenu.querySelectorAll("a, button").forEach((el) => {
-    el.addEventListener("click", () => navMenu.classList.remove("open"));
-  });
-}
+  <!-- TOPBAR -->
+  <header class="bg-[#0b3c5d] text-white shadow-md sticky top-0 z-30">
+    <div class="max-w-6xl mx-auto px-4 py-3.5 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-10 h-10 rounded-xl bg-emerald-400/20 border border-emerald-300/40 flex items-center justify-center text-emerald-300 text-lg flex-shrink-0 overflow-hidden">
+          <img id="brand-icon-img" src="./icon-edumarketid.png" alt="Logo EduMarket.id"
+            class="w-full h-full object-contain p-0.5"
+            onerror="handleBrandIconError(this)" />
+          <i id="brand-icon-fallback" class="fa-solid fa-graduation-cap hidden"></i>
+        </div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-2">
+            <span class="font-extrabold text-base tracking-tight">EduMarket.id</span>
+            <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-amber-400/20 text-amber-200 border border-amber-300/30">
+              Ekosistem Sekolah
+            </span>
+          </div>
+          <p class="text-xs text-slate-300 truncate">Satu Gerbang Layanan Digital Sekolah Terpadu</p>
+        </div>
+      </div>
 
-// Filter Kategori Produk
-const filterButtons = document.querySelectorAll(".filter-btn");
-const productCards = document.querySelectorAll(".product-card");
+      <div id="session-bar" class="hidden items-center gap-2.5">
+        <span id="topbar-school-badge" class="hidden sm:inline-block text-xs bg-white/10 px-3 py-1.5 rounded-lg font-semibold truncate max-w-[220px]"></span>
+        <button onclick="logoutSchool()" class="px-3 py-1.5 rounded-lg bg-rose-500 hover:bg-rose-600 text-white text-xs font-bold transition">
+          <i class="fa-solid fa-right-from-bracket mr-1"></i> Keluar
+        </button>
+      </div>
+    </div>
+  </header>
 
-filterButtons.forEach((btn) => {
-  btn.addEventListener("click", () => {
-    filterButtons.forEach((b) => b.classList.remove("active"));
-    btn.classList.add("active");
+  <!-- HALAMAN AWAL: PROFIL (KIRI) + LOGIN, REGISTRASI & LUPA PASSWORD (KANAN) -->
+  <main id="auth-section" class="max-w-6xl mx-auto px-4 py-6 lg:py-10">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
 
-    const filter = btn.getAttribute("data-filter");
-    productCards.forEach((card) => {
-      const cat = card.getAttribute("data-category");
-      if (filter === "all" || cat === filter) {
-        card.classList.remove("hidden-filter");
+      <!-- SISI KIRI: PROFIL EDUMARKET.ID -->
+      <section class="lg:col-span-6 bg-gradient-to-br from-[#0b3c5d] via-[#12527e] to-[#0e7490] text-white rounded-3xl p-6 sm:p-8 shadow-xl flex flex-col justify-between">
+        <div class="space-y-5">
+          <div class="inline-flex items-center gap-2 bg-white/10 border border-white/20 px-3.5 py-1.5 rounded-full text-xs font-semibold">
+            <i class="fa-solid fa-sparkles text-amber-300"></i>
+            <span>Solusi Praktis untuk Sekolah & Madrasah</span>
+          </div>
+
+          <div class="space-y-2">
+            <h1 class="text-2xl sm:text-3xl font-black leading-tight">
+              Bangun Administrasi Sekolah Cepat, Rapi, dan Terintegrasi.
+            </h1>
+            <p class="text-sm text-sky-100 leading-relaxed">
+              <strong>EduMarket.id</strong> membantu sekolah mengelola presensi QR, ujian berbasis komputer (CBT), penilaian rapor, hingga penerimaan siswa baru dalam satu ekosistem yang ringan dan mudah dioperasikan.
+            </p>
+          </div>
+
+          <div class="bg-white/10 border border-white/15 rounded-2xl p-4">
+            <p class="text-xs uppercase tracking-wider text-amber-200 font-bold mb-1">Slogan Kami</p>
+            <p class="text-sm sm:text-base font-bold italic text-white">
+              "Digitalisasi Sekolah Tepat Guna — Ringan Dipakai, Siap Mengabdi."
+            </p>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+            <div class="bg-slate-950/25 border border-white/10 rounded-2xl p-3.5">
+              <div class="flex items-center gap-2 text-emerald-300 font-bold text-xs mb-1">
+                <i class="fa-solid fa-qrcode"></i> Absensi Murid QR
+              </div>
+              <p class="text-xs text-sky-100">Scan cepat, rekap otomatis, cetak kartu & laporan.</p>
+            </div>
+            <div class="bg-slate-950/25 border border-white/10 rounded-2xl p-3.5">
+              <div class="flex items-center gap-2 text-amber-300 font-bold text-xs mb-1">
+                <i class="fa-solid fa-laptop-code"></i> CBT & e-Nilai
+              </div>
+              <p class="text-xs text-sky-100">Ujian terjadwal anti-curang dan rekap nilai terstruktur.</p>
+            </div>
+            <div class="bg-slate-950/25 border border-white/10 rounded-2xl p-3.5">
+              <div class="flex items-center gap-2 text-cyan-300 font-bold text-xs mb-1">
+                <i class="fa-solid fa-user-plus"></i> PPDB Online
+              </div>
+              <p class="text-xs text-sky-100">Pendaftaran peserta didik baru terdata rapi sejak awal.</p>
+            </div>
+            <div class="bg-slate-950/25 border border-white/10 rounded-2xl p-3.5">
+              <div class="flex items-center gap-2 text-rose-200 font-bold text-xs mb-1">
+                <i class="fa-solid fa-shield-halved"></i> Isolasi Data per NPSN
+              </div>
+              <p class="text-xs text-sky-100">Data tiap sekolah terpisah rapi berdasarkan NPSN.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="mt-6 pt-4 border-t border-white/15 flex flex-wrap items-center justify-between gap-2 text-xs text-sky-100">
+          <span><i class="fa-solid fa-check-circle text-emerald-300 mr-1"></i> Aktivasi cepat via konfirmasi WA</span>
+          <span>Dikelola oleh Tim EduMarket.id</span>
+        </div>
+      </section>
+
+      <!-- SISI KANAN: FORM LOGIN, REGISTRASI & LUPA PASSWORD -->
+      <section class="lg:col-span-6 bg-white rounded-3xl p-6 sm:p-8 shadow-xl border border-slate-200 flex flex-col justify-between">
+        <div>
+          <!-- SWITCH TAB -->
+          <div class="grid grid-cols-2 gap-2 bg-slate-100 p-1.5 rounded-2xl mb-6">
+            <button id="tab-login" onclick="switchAuthTab('login')" class="py-2.5 rounded-xl text-xs sm:text-sm font-extrabold bg-[#0b3c5d] text-white shadow transition">
+              <i class="fa-solid fa-right-to-bracket mr-1.5"></i> Login Sekolah
+            </button>
+            <button id="tab-register" onclick="switchAuthTab('register')" class="py-2.5 rounded-xl text-xs sm:text-sm font-extrabold text-slate-600 hover:text-slate-900 transition">
+              <i class="fa-solid fa-school-circle-check mr-1.5"></i> Registrasi Sekolah
+            </button>
+          </div>
+
+          <div id="auth-alert" class="hidden mb-4 p-3.5 rounded-2xl text-xs font-semibold leading-relaxed"></div>
+
+          <!-- FORM LOGIN -->
+          <form id="form-login" onsubmit="handleLogin(event)" class="space-y-4">
+            <div>
+              <h2 class="text-lg font-extrabold text-slate-900">Masuk ke Etalase Sekolah</h2>
+              <p class="text-xs text-slate-500 mt-0.5">Gunakan username yang telah didaftarkan dan disetujui admin.</p>
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Username Sekolah</label>
+              <input id="login-username" type="text" required placeholder="Contoh: smkn1wakatobi"
+                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-sky-600" />
+            </div>
+
+            <div>
+              <div class="flex items-center justify-between mb-1">
+                <label class="block text-xs font-bold text-slate-700">Password</label>
+                <button type="button" onclick="switchAuthTab('forgot')" class="text-xs font-bold text-sky-700 hover:text-sky-900 hover:underline">
+                  Lupa password?
+                </button>
+              </div>
+              <input id="login-password" type="password" required placeholder="Masukkan password"
+                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-sky-600" />
+            </div>
+
+            <button id="btn-login" type="submit"
+              class="w-full py-3 rounded-xl bg-[#0b3c5d] hover:bg-[#092f49] text-white font-extrabold text-sm shadow-md transition flex items-center justify-center gap-2">
+              <i class="fa-solid fa-store"></i> Masuk & Buka Etalase
+            </button>
+          </form>
+
+          <!-- FORM LUPA PASSWORD (RESET MANDIRI) -->
+          <form id="form-forgot" onsubmit="handleForgotPassword(event)" class="space-y-3.5 hidden">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <h2 class="text-lg font-extrabold text-slate-900">Reset Password Mandiri</h2>
+                <p class="text-xs text-slate-500 mt-0.5">Verifikasi identitas sekolah yang terdaftar untuk membuat password baru.</p>
+              </div>
+              <button type="button" onclick="switchAuthTab('login')" class="text-xs font-bold text-slate-500 hover:text-slate-800 px-2.5 py-1 rounded-lg bg-slate-100 flex-shrink-0">
+                <i class="fa-solid fa-arrow-left mr-1"></i> Kembali
+              </button>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">NPSN Terdaftar *</label>
+                <input id="reset-npsn" type="text" required maxlength="12" placeholder="8 digit NPSN"
+                  class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Username Terdaftar *</label>
+                <input id="reset-username" type="text" required placeholder="Username sekolah"
+                  class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500" />
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">No. WhatsApp Penanggung Jawab Terdaftar *</label>
+              <input id="reset-wa" type="tel" required placeholder="Contoh: 0852xxxxxxxx"
+                class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500" />
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Password Baru *</label>
+                <input id="reset-new-password" type="password" required minlength="6" placeholder="Minimal 6 karakter"
+                  class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Ulangi Password Baru *</label>
+                <input id="reset-confirm-password" type="password" required minlength="6" placeholder="Ketik ulang password"
+                  class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500" />
+              </div>
+            </div>
+
+            <button id="btn-reset-password" type="submit"
+              class="w-full py-3 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-extrabold text-sm shadow-md transition flex items-center justify-center gap-2">
+              <i class="fa-solid fa-key"></i> Simpan Password Baru
+            </button>
+          </form>
+
+          <!-- FORM REGISTRASI -->
+          <form id="form-register" onsubmit="handleRegister(event)" class="space-y-3.5 hidden">
+            <div>
+              <h2 class="text-lg font-extrabold text-slate-900">Daftarkan Sekolah Baru</h2>
+              <p class="text-xs text-slate-500 mt-0.5">Setelah daftar, konfirmasi ke WhatsApp admin untuk proses persetujuan akun.</p>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">NPSN *</label>
+                <input id="reg-npsn" type="text" required maxlength="12" placeholder="8 digit NPSN"
+                  class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Jenjang</label>
+                <select id="reg-jenjang" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-emerald-600">
+                  <option value="SMK">SMK</option>
+                  <option value="SMA">SMA</option>
+                  <option value="SMP">SMP</option>
+                  <option value="SD">SD</option>
+                  <option value="MA">MA</option>
+                  <option value="MTs">MTs</option>
+                  <option value="MI">MI</option>
+                </select>
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Nama Sekolah *</label>
+              <input id="reg-nama-sekolah" type="text" required placeholder="Contoh: SMK Negeri 1 Wakatobi"
+                class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600" />
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Nama Kepala Sekolah *</label>
+                <input id="reg-nama-kepsek" type="text" required placeholder="Nama lengkap & gelar"
+                  class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">NIP Kepala Sekolah</label>
+                <input id="reg-nip-kepsek" type="text" placeholder="NIP (opsional / isi - jika belum ada)"
+                  class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600" />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Username Login *</label>
+                <input id="reg-username" type="text" required placeholder="Huruf/angka tanpa spasi"
+                  class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Password *</label>
+                <input id="reg-password" type="password" required minlength="6" placeholder="Minimal 6 karakter"
+                  class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600" />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Nama Penanggung Jawab *</label>
+                <input id="reg-kontak" type="text" required placeholder="Nama operator / wakasek"
+                  class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">No. WhatsApp Konfirmasi *</label>
+                <input id="reg-wa" type="tel" required placeholder="08xxxxxxxxxx"
+                  class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600" />
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Kode Promo (Opsional)</label>
+              <div class="flex gap-2">
+                <input id="reg-promo" type="text" placeholder="Masukkan kode promo bila ada"
+                  class="flex-1 px-3 py-2 rounded-xl border border-slate-300 text-sm uppercase focus:outline-none focus:ring-2 focus:ring-emerald-600" />
+                <button type="button" onclick="cekKodePromo()"
+                  class="px-3.5 py-2 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 font-bold text-xs border border-amber-300 transition flex-shrink-0">
+                  Cek Kode
+                </button>
+              </div>
+              <p id="promo-feedback" class="text-[11px] mt-1 text-slate-500"></p>
+            </div>
+
+            <button id="btn-register" type="submit"
+              class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-sm shadow-md transition flex items-center justify-center gap-2">
+              <i class="fa-solid fa-paper-plane"></i> Daftar & Kirim Konfirmasi WA
+            </button>
+          </form>
+        </div>
+
+        <div class="mt-5 pt-3.5 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-500">
+          <span>Butuh bantuan aktivasi?</span>
+          <a href="https://wa.me/6285298875399?text=Halo%20Admin%20EduMarket.id%2C%20saya%20ingin%20bantuan%20pendaftaran%20sekolah."
+             target="_blank" rel="noopener" class="font-bold text-emerald-700 hover:underline">
+            <i class="fa-brands fa-whatsapp mr-1"></i> Chat Admin WA
+          </a>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- HALAMAN SETELAH LOGIN: SELAMAT DATANG + ETALASE PRODUK -->
+  <main id="storefront-section" class="hidden max-w-6xl mx-auto px-4 py-6 space-y-6">
+    <!-- BANNER SELAMAT DATANG -->
+    <section class="bg-gradient-to-r from-[#0b3c5d] to-[#0f766e] text-white rounded-3xl p-6 sm:p-7 shadow-lg flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+      <div class="space-y-1.5">
+        <div class="inline-flex items-center gap-2 bg-white/15 px-3 py-1 rounded-full text-xs font-bold">
+          <i class="fa-solid fa-circle-check text-emerald-300"></i>
+          <span>Akun Sekolah Terverifikasi</span>
+        </div>
+        <h2 id="welcome-school-title" class="text-xl sm:text-2xl font-black">
+          Selamat Datang, Nama Sekolah
+        </h2>
+        <p id="welcome-school-meta" class="text-xs sm:text-sm text-sky-100">
+          NPSN: - • Username: - • Status: AKTIF
+        </p>
+      </div>
+
+      <div class="bg-white/10 border border-white/20 rounded-2xl px-4 py-3 text-xs space-y-1 flex-shrink-0">
+        <div class="font-bold text-amber-200"><i class="fa-solid fa-tag mr-1"></i> Promo Terdaftar</div>
+        <div id="welcome-promo-info" class="text-white font-semibold">Tidak menggunakan kode promo</div>
+      </div>
+    </section>
+
+    <!-- JUDUL ETALASE -->
+    <section class="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+      <div>
+        <h3 class="text-lg sm:text-xl font-black text-slate-900">Etalase Produk EduMarket.id</h3>
+        <p class="text-xs sm:text-sm text-slate-500">Pilih produk atau modul yang ingin Anda aktifkan dan buka untuk sekolah Anda.</p>
+      </div>
+      <div id="store-status-note" class="text-xs font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 px-3 py-1.5 rounded-xl"></div>
+    </section>
+
+    <!-- DAFTAR PRODUK ETALASE -->
+    <section id="product-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"></section>
+  </main>
+
+  <script>
+    const PORTAL_SB_URL = "https://dxajtfkjewarkcohnizt.supabase.co";
+    const PORTAL_SB_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImR4YWp0ZmtqZXdhcmtjb2huaXp0Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY3MjM3MjYsImV4cCI6MjExMjI5OTcyNn0.2oRM49BZNiBCwbrdikXKusqzpr4grQOqR0RGB9B1uUM";
+    const ADMIN_WA_NUMBER = "6285298875399";
+    const sb = supabase.createClient(PORTAL_SB_URL, PORTAL_SB_KEY);
+
+    const BRAND_ICON_CANDIDATES = [
+      "./icon-edumarketid.png",
+      "icon-edumarketid.png",
+      "/icon-edumarketid.png",
+      "./assets/icon-edumarketid.png"
+    ];
+    let brandIconAttemptIndex = 0;
+
+    function handleBrandIconError(imgEl) {
+      brandIconAttemptIndex += 1;
+      if (brandIconAttemptIndex < BRAND_ICON_CANDIDATES.length) {
+        imgEl.src = BRAND_ICON_CANDIDATES[brandIconAttemptIndex];
+        return;
+      }
+      imgEl.classList.add("hidden");
+      const fallback = document.getElementById("brand-icon-fallback");
+      if (fallback) fallback.classList.remove("hidden");
+    }
+
+    function generateAccessPin6Digit() {
+      const arr = new Uint32Array(1);
+      if (typeof crypto !== "undefined" && typeof crypto.getRandomValues === "function") {
+        crypto.getRandomValues(arr);
       } else {
-        card.classList.add("hidden-filter");
+        arr[0] = Math.floor(Math.random() * 900000);
       }
-    });
-  });
-});
-
-// Ringkasan Pilihan Produk & Estimasi RAB
-const selectedItemsList = document.getElementById("selectedItemsList");
-const totalEstimateEl = document.getElementById("totalEstimate");
-const navCartCountEl = document.getElementById("navCartCount");
-
-function formatRupiah(num) {
-  return "Rp " + Number(num || 0).toLocaleString("id-ID");
-}
-
-function getSelectedProducts() {
-  const items = [];
-  productCards.forEach((card) => {
-    const checkbox = card.querySelector(".product-checkbox");
-    if (checkbox && checkbox.checked) {
-      items.push({
-        id: card.getAttribute("data-id"),
-        name: card.getAttribute("data-name"),
-        price: Number(card.getAttribute("data-price") || 0),
-        unit: card.getAttribute("data-unit") || ""
-      });
-    }
-  });
-  return items;
-}
-
-function refreshCartSummary() {
-  const selected = getSelectedProducts();
-  let total = 0;
-
-  if (navCartCountEl) {
-    navCartCountEl.textContent = String(selected.length);
-  }
-
-  if (!selectedItemsList || !totalEstimateEl) return;
-
-  if (selected.length === 0) {
-    selectedItemsList.innerHTML =
-      '<li class="empty-state">Belum ada produk yang dipilih. Silakan centang minimal satu produk di katalog atas.</li>';
-    totalEstimateEl.textContent = formatRupiah(0);
-    return;
-  }
-
-  selectedItemsList.innerHTML = selected
-    .map((item) => {
-      total += item.price;
-      return `
-        <li class="selected-item">
-          <span><strong>${item.name}</strong> <small>(${item.unit.trim()})</small></span>
-          <strong>${formatRupiah(item.price)}</strong>
-        </li>
-      `;
-    })
-    .join("");
-
-  totalEstimateEl.textContent = formatRupiah(total);
-}
-
-productCards.forEach((card) => {
-  const checkbox = card.querySelector(".product-checkbox");
-  if (!checkbox) return;
-
-  checkbox.addEventListener("change", () => {
-    card.classList.toggle("selected", checkbox.checked);
-    refreshCartSummary();
-  });
-});
-
-// Kirim Pesanan ke WhatsApp
-const orderForm = document.getElementById("orderForm");
-const ADMIN_WA_NUMBER = "6285298875399";
-
-if (orderForm) {
-  orderForm.addEventListener("submit", (e) => {
-    e.preventDefault();
-
-    const selected = getSelectedProducts();
-    const customNote = document.getElementById("customProductNote")?.value.trim() || "";
-    const schoolName = document.getElementById("orderSchoolName").value.trim();
-    const jenjang = document.getElementById("orderJenjang").value;
-    const picName = document.getElementById("orderPic").value.trim();
-    const waPic = document.getElementById("orderWa").value.trim();
-
-    if (selected.length === 0 && !customNote) {
-      alert("Silakan pilih minimal satu produk di katalog atau tuliskan kebutuhan modul tambahan.");
-      return;
+      return String((arr[0] % 900000) + 100000);
     }
 
-    const total = selected.reduce((sum, item) => sum + item.price, 0);
-    const produkLines = selected.map(
-      (item, idx) => `  ${idx + 1}. ${item.name} — ${formatRupiah(item.price)}${item.unit}`
-    );
+    async function generateUniquePortalPin(excludeNpsn = "") {
+      for (let i = 0; i < 15; i++) {
+        const candidate = generateAccessPin6Digit();
+        try {
+          const { data } = await sb
+            .from("sekolah_portal")
+            .select("npsn, pin_akses")
+            .eq("pin_akses", candidate)
+            .maybeSingle();
 
-    const pesan = [
-      "Halo Admin *EduMarket.id*, saya ingin memesan produk digitalisasi sekolah:",
-      `- Sekolah: ${schoolName}`,
-      `- Jenjang: ${jenjang}`,
-      `- Pemesan: ${picName} (${waPic})`,
-      "- Produk Dipilih:",
-      produkLines.length ? produkLines.join("\n") : "  (Belum memilih dari daftar)",
-      customNote ? `- Kebutuhan Tambahan/Lainnya: ${customNote}` : null,
-      `- Estimasi Total Awal: ${formatRupiah(total)}`
-    ]
-      .filter(Boolean)
-      .join("\n");
-
-    const waUrl = `https://wa.me/${ADMIN_WA_NUMBER}?text=${encodeURIComponent(pesan)}`;
-    window.open(waUrl, "_blank", "noopener");
-  });
-}
-
-// Koneksi Supabase Portal Sekolah
-const PORTAL_SB_URL = "https://dxajtfkjewarkcohnizt.supabase.co";
-const PORTAL_SB_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImR4YWp0ZmtqZXdhcmtjb2huaXp0Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY3MjM3MjYsImV4cCI6MjExMjI5OTcyNn0.2oRM49BZNiBCwbrdikXKusqzpr4grQOqR0RGB9B1uUM";
-const portalSupabase = window.supabase ? window.supabase.createClient(PORTAL_SB_URL, PORTAL_SB_KEY) : null;
-
-const PORTAL_MODULES = [
-  { kode: "ABSENSI_QR", dbKode: "absensi", nama: "Absensi Murid (QR Code)", url: "https://absensi.edumarket.id/" },
-  { kode: "CBT_UJIAN", dbKode: "cbt", nama: "Sistem Ujian (CBT)", url: "" },
-  { kode: "E_NILAI", dbKode: "e_nilai", nama: "e-Nilai & Rapor", url: "" },
-  { kode: "PPDB_ONLINE", dbKode: "ppdb", nama: "PPDB Online Sekolah", url: "" },
-  { kode: "WEBSITE_SEKOLAH", dbKode: "website", nama: "Website Profil Sekolah", url: "" }
-];
-
-const portalModal = document.getElementById("portalSekolahModal");
-const openPortalBtn = document.getElementById("openPortalBtn");
-const heroPortalBtn = document.getElementById("heroPortalBtn");
-const orderPortalBtn = document.getElementById("orderPortalBtn");
-const closePortalBtn = document.getElementById("closePortalBtn");
-const portalTabs = document.querySelectorAll(".portal-tab");
-const portalLoginForm = document.getElementById("portalLoginForm");
-const portalRegisterForm = document.getElementById("portalRegisterForm");
-const portalStatusMsg = document.getElementById("portalStatusMsg");
-const portalActiveSchoolBox = document.getElementById("portalActiveSchoolBox");
-
-function generateAccessPin6Digit() {
-  const arr = new Uint32Array(1);
-  if (typeof crypto !== "undefined" && typeof crypto.getRandomValues === "function") {
-    crypto.getRandomValues(arr);
-  } else {
-    arr[0] = Math.floor(Math.random() * 900000);
-  }
-  return String((arr[0] % 900000) + 100000);
-}
-
-async function generateUniquePortalPin(excludeNpsn = "") {
-  if (!portalSupabase) return generateAccessPin6Digit();
-  for (let i = 0; i < 15; i++) {
-    const candidate = generateAccessPin6Digit();
-    try {
-      const { data } = await portalSupabase
-        .from("sekolah_portal")
-        .select("npsn, pin_akses")
-        .eq("pin_akses", candidate)
-        .maybeSingle();
-
-      if (!data || (excludeNpsn && String(data.npsn || "").trim() === String(excludeNpsn).trim())) {
-        return candidate;
-      }
-    } catch (_) {
-      return candidate;
-    }
-  }
-  return generateAccessPin6Digit();
-}
-
-function normalizeJenjangForFk(rawJenjang) {
-  const val = String(rawJenjang || "SMK").trim();
-  if (val === "MA/MTs/MI") return "MA";
-  return val || "SMK";
-}
-
-function mapModulToDbSlug(kode) {
-  const up = String(kode || "").trim().toUpperCase();
-  if (up === "ABSENSI_QR" || up === "ABSENSI") return "absensi";
-  if (up === "CBT_UJIAN" || up === "CBT") return "cbt";
-  if (up === "E_NILAI" || up === "NILAI" || up === "RAPOR") return "e_nilai";
-  if (up === "PPDB_ONLINE" || up === "PPDB") return "ppdb";
-  if (up === "WEBSITE_SEKOLAH" || up === "WEBSITE") return "website";
-  return String(kode || "").trim().toLowerCase();
-}
-
-function mapModulToPaketAktif(modulAktif = []) {
-  const list = Array.isArray(modulAktif) ? modulAktif : [];
-  const mapped = list.map((m) => mapModulToDbSlug(m)).filter(Boolean);
-  return mapped.length > 0 ? Array.from(new Set(mapped)) : ["absensi"];
-}
-
-function computeAutoAcademicPeriod(dateObj = new Date()) {
-  const dt = dateObj instanceof Date && !isNaN(dateObj.getTime()) ? dateObj : new Date();
-  const year = dt.getFullYear();
-  const monthIndex = dt.getMonth();
-
-  if (monthIndex >= 6) {
-    return {
-      academicYear: `${year}/${year + 1}`,
-      semester: "Ganjil"
-    };
-  }
-  return {
-    academicYear: `${year - 1}/${year}`,
-    semester: "Genap"
-  };
-}
-
-async function safeWritePortalTable(tableName, payloadObj, matchEq = {}) {
-  if (!portalSupabase) return { ok: false, data: null, error: { message: "Klien Supabase belum siap" } };
-
-  let workingPayload = { ...payloadObj };
-  let workingMatch = { ...matchEq };
-  const aliasMap = {
-    nama_kepsek: ["kepala_sekolah", "nama_kepala_sekolah"],
-    nip_kepsek: ["nip_kepala_sekolah"],
-    nama_pic: ["nama_kontak", "penanggung_jawab"],
-    no_wa_pic: ["no_wa"]
-  };
-
-  for (let attempt = 0; attempt < 22; attempt++) {
-    let res;
-    const matchEntries = Object.entries(workingMatch || {});
-
-    if (matchEntries.length > 0) {
-      let checkQ = portalSupabase.from(tableName).select("*");
-      for (const [k, v] of matchEntries) checkQ = checkQ.eq(k, v);
-      const { data: existingRows, error: checkErr } = await checkQ.limit(1);
-
-      if (!checkErr && Array.isArray(existingRows) && existingRows.length > 0) {
-        let updQ = portalSupabase.from(tableName).update(workingPayload);
-        for (const [k, v] of matchEntries) updQ = updQ.eq(k, v);
-        res = await updQ.select();
-      } else {
-        res = await portalSupabase.from(tableName).insert([workingPayload]).select();
-      }
-    } else {
-      res = await portalSupabase.from(tableName).insert([workingPayload]).select();
-    }
-
-    if (!res.error) {
-      return { ok: true, data: res.data, error: null };
-    }
-
-    const msg = String(res.error.message || "");
-    const colMatch =
-      msg.match(/column "([^"]+)"/i) ||
-      msg.match(/Could not find the '([^']+)' column/i);
-    const badCol = colMatch ? colMatch[1] : null;
-
-    if (
-      badCol &&
-      Object.prototype.hasOwnProperty.call(workingPayload, badCol) &&
-      !Object.prototype.hasOwnProperty.call(workingMatch, badCol)
-    ) {
-      const val = workingPayload[badCol];
-      delete workingPayload[badCol];
-      if (aliasMap[badCol] && val != null && val !== "") {
-        for (const altCol of aliasMap[badCol]) {
-          if (!Object.prototype.hasOwnProperty.call(workingPayload, altCol)) {
-            workingPayload[altCol] = val;
+          if (!data || (excludeNpsn && String(data.npsn || "").trim() === String(excludeNpsn).trim())) {
+            return candidate;
           }
+        } catch (_) {
+          return candidate;
         }
       }
-      continue;
+      return generateAccessPin6Digit();
     }
 
-    if (
-      tableName === "sekolah_modul" &&
-      /kode_modul_check/i.test(msg) &&
-      Object.prototype.hasOwnProperty.call(workingPayload, "kode_modul")
-    ) {
-      const slug = mapModulToDbSlug(workingPayload.kode_modul);
-      if (slug && workingPayload.kode_modul !== slug) {
-        workingPayload.kode_modul = slug;
-        if (Object.prototype.hasOwnProperty.call(workingMatch, "kode_modul")) {
-          workingMatch.kode_modul = slug;
-        }
-        continue;
+    function normalizeJenjangForFk(rawJenjang) {
+      const val = String(rawJenjang || "SMK").trim();
+      if (val === "MA/MTs/MI") return "MA";
+      return val || "SMK";
+    }
+
+    function mapModulToDbSlug(kode) {
+      const up = String(kode || "").trim().toUpperCase();
+      if (up === "ABSENSI_QR" || up === "ABSENSI") return "absensi";
+      if (up === "CBT_UJIAN" || up === "CBT") return "cbt";
+      if (up === "E_NILAI" || up === "NILAI" || up === "RAPOR") return "e_nilai";
+      if (up === "PPDB_ONLINE" || up === "PPDB") return "ppdb";
+      if (up === "WEBSITE_SEKOLAH" || up === "WEBSITE") return "website";
+      return String(kode || "").trim().toLowerCase();
+    }
+
+    function mapModulToPaketAktif(modulAktif = []) {
+      const list = Array.isArray(modulAktif) ? modulAktif : [];
+      const mapped = list.map((m) => mapModulToDbSlug(m)).filter(Boolean);
+      return mapped.length > 0 ? Array.from(new Set(mapped)) : ["absensi"];
+    }
+
+    function computeAutoAcademicPeriod(dateObj = new Date()) {
+      const dt = dateObj instanceof Date && !isNaN(dateObj.getTime()) ? dateObj : new Date();
+      const year = dt.getFullYear();
+      const monthIndex = dt.getMonth();
+      if (monthIndex >= 6) {
+        return { academicYear: `${year}/${year + 1}`, semester: "Ganjil" };
       }
+      return { academicYear: `${year - 1}/${year}`, semester: "Genap" };
     }
 
-    if (
-      tableName === "sekolah_portal" &&
-      /pin_akses/i.test(msg) &&
-      (/unique/i.test(msg) || /duplicate/i.test(msg))
-    ) {
-      workingPayload.pin_akses = await generateUniquePortalPin(workingPayload.npsn || "");
-      continue;
-    }
+    async function safeWriteTable(tableName, payloadObj, matchEq = {}) {
+      let workingPayload = { ...payloadObj };
+      let workingMatch = { ...matchEq };
+      const aliasMap = {
+        nama_kepsek: ["kepala_sekolah", "nama_kepala_sekolah"],
+        nip_kepsek: ["nip_kepala_sekolah"],
+        nama_pic: ["nama_kontak", "penanggung_jawab"],
+        no_wa_pic: ["no_wa"]
+      };
 
-    if (
-      tableName === "sekolah" &&
-      /foreign key constraint/i.test(msg) &&
-      /jenjang/i.test(msg) &&
-      Object.prototype.hasOwnProperty.call(workingPayload, "jenjang")
-    ) {
-      try {
-        const { data: cfgRows } = await portalSupabase.from("jenjang_config").select("jenjang").limit(5);
-        const fallbackJenjang = Array.isArray(cfgRows) && cfgRows[0]?.jenjang ? cfgRows[0].jenjang : null;
-        if (fallbackJenjang && workingPayload.jenjang !== fallbackJenjang) {
-          workingPayload.jenjang = fallbackJenjang;
+      for (let attempt = 0; attempt < 22; attempt++) {
+        let res;
+        const matchEntries = Object.entries(workingMatch || {});
+
+        if (matchEntries.length > 0) {
+          let checkQ = sb.from(tableName).select("*");
+          for (const [k, v] of matchEntries) checkQ = checkQ.eq(k, v);
+          const { data: existingRows, error: checkErr } = await checkQ.limit(1);
+
+          if (!checkErr && Array.isArray(existingRows) && existingRows.length > 0) {
+            let updQ = sb.from(tableName).update(workingPayload);
+            for (const [k, v] of matchEntries) updQ = updQ.eq(k, v);
+            res = await updQ.select();
+          } else {
+            res = await sb.from(tableName).insert([workingPayload]).select();
+          }
+        } else {
+          res = await sb.from(tableName).insert([workingPayload]).select();
+        }
+
+        if (!res.error) {
+          return { ok: true, data: res.data, error: null };
+        }
+
+        const msg = String(res.error.message || "");
+        const colMatch =
+          msg.match(/column "([^"]+)"/i) ||
+          msg.match(/Could not find the '([^']+)' column/i);
+        const badCol = colMatch ? colMatch[1] : null;
+
+        if (
+          badCol &&
+          Object.prototype.hasOwnProperty.call(workingPayload, badCol) &&
+          !Object.prototype.hasOwnProperty.call(workingMatch, badCol)
+        ) {
+          const val = workingPayload[badCol];
+          delete workingPayload[badCol];
+          if (aliasMap[badCol] && val != null && val !== "") {
+            for (const altCol of aliasMap[badCol]) {
+              if (!Object.prototype.hasOwnProperty.call(workingPayload, altCol)) {
+                workingPayload[altCol] = val;
+              }
+            }
+          }
           continue;
         }
-      } catch (_) {}
-    }
 
-    return { ok: false, data: null, error: res.error };
-  }
-
-  return { ok: false, data: null, error: { message: `Gagal menyimpan ke ${tableName}` } };
-}
-
-async function syncPortalAndModules({
-  npsn,
-  namaSekolah,
-  jenjang,
-  alamat = "",
-  namaKepsek = "",
-  nipKepsek = "",
-  namaKontak = "",
-  noWa = "",
-  username = null,
-  kodePromo = null,
-  statusAkun = "AKTIF",
-  pinAkses = "",
-  modulAktif = []
-}) {
-  const cleanNpsn = String(npsn || "").trim();
-  if (!portalSupabase || !cleanNpsn) {
-    return { pin: "", sekolahId: null, ok: false, errors: ["NPSN atau Supabase tidak tersedia"] };
-  }
-
-  const errors = [];
-  let resolvedPin = String(pinAkses || "").trim();
-  let resolvedKepsek = String(namaKepsek || "").trim();
-  let resolvedNip = String(nipKepsek || "").trim();
-  let resolvedKontak = String(namaKontak || "").trim();
-  let resolvedWa = String(noWa || "").trim();
-  let resolvedJenjang = normalizeJenjangForFk(jenjang);
-  let existingExpiry = null;
-
-  try {
-    const { data: existingPortal } = await portalSupabase
-      .from("sekolah_portal")
-      .select("*")
-      .eq("npsn", cleanNpsn)
-      .maybeSingle();
-
-    if (existingPortal) {
-      if (!resolvedPin && existingPortal.pin_akses) {
-        resolvedPin = String(existingPortal.pin_akses).trim();
-      }
-      if (!resolvedKepsek) {
-        resolvedKepsek = String(existingPortal.nama_kepsek || "").trim();
-      }
-      if (!resolvedNip) {
-        resolvedNip = String(existingPortal.nip_kepsek || "").trim();
-      }
-      if (!resolvedKontak) {
-        resolvedKontak = String(existingPortal.nama_kontak || "").trim();
-      }
-      if (!resolvedWa) {
-        resolvedWa = String(existingPortal.no_wa || "").trim();
-      }
-      if (existingPortal.expired_at) {
-        existingExpiry = existingPortal.expired_at;
-      }
-    }
-  } catch (_) {}
-
-  try {
-    const { data: existingSekolah } = await portalSupabase
-      .from("sekolah")
-      .select("*")
-      .eq("npsn", cleanNpsn)
-      .maybeSingle();
-
-    if (existingSekolah) {
-      if (!resolvedKepsek) resolvedKepsek = String(existingSekolah.nama_kepsek || "").trim();
-      if (!resolvedNip) resolvedNip = String(existingSekolah.nip_kepsek || "").trim();
-      if (!resolvedKontak) resolvedKontak = String(existingSekolah.nama_pic || "").trim();
-      if (!resolvedWa) resolvedWa = String(existingSekolah.no_wa_pic || existingSekolah.no_wa || "").trim();
-      if (!jenjang && existingSekolah.jenjang) resolvedJenjang = normalizeJenjangForFk(existingSekolah.jenjang);
-      if (!existingExpiry && existingSekolah.masa_berlaku_hingga) {
-        existingExpiry = existingSekolah.masa_berlaku_hingga;
-      }
-    }
-  } catch (_) {}
-
-  if (!resolvedPin) {
-    resolvedPin = await generateUniquePortalPin(cleanNpsn);
-  }
-
-  const finalPicName = resolvedKontak || resolvedKepsek || "Operator Sekolah";
-  const finalPicWa = resolvedWa || "080000000000";
-  const upperStatus = String(statusAkun || "AKTIF").toUpperCase();
-  const schoolStatus = upperStatus === "AKTIF" ? "aktif" : "pending";
-  const defaultExpiryDate = existingExpiry
-    ? String(existingExpiry).slice(0, 10)
-    : new Date(Date.now() + 14 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
-  const defaultExpiryTs = existingExpiry || new Date(Date.now() + 14 * 24 * 60 * 60 * 1000).toISOString();
-
-  // 1. Tabel `sekolah`
-  const resSekolah = await safeWritePortalTable(
-    "sekolah",
-    {
-      npsn: cleanNpsn,
-      nama_sekolah: namaSekolah,
-      jenjang: resolvedJenjang,
-      alamat: alamat || null,
-      nama_pic: finalPicName,
-      no_wa_pic: finalPicWa,
-      status_akun: schoolStatus,
-      masa_berlaku_hingga: defaultExpiryTs,
-      nama_kepsek: resolvedKepsek || null,
-      nip_kepsek: resolvedNip || null,
-      no_wa: resolvedWa || null
-    },
-    { npsn: cleanNpsn }
-  );
-  if (!resSekolah.ok && resSekolah.error) {
-    errors.push(`sekolah: ${resSekolah.error.message}`);
-  }
-
-  let sekolahId = null;
-  if (Array.isArray(resSekolah.data) && resSekolah.data[0] && resSekolah.data[0].id) {
-    sekolahId = resSekolah.data[0].id;
-  } else {
-    try {
-      const { data: rowSekolah } = await portalSupabase
-        .from("sekolah")
-        .select("id")
-        .eq("npsn", cleanNpsn)
-        .maybeSingle();
-      if (rowSekolah && rowSekolah.id) sekolahId = rowSekolah.id;
-    } catch (_) {}
-  }
-
-  // 2. Tabel `sekolah_portal`
-  const resPortal = await safeWritePortalTable(
-    "sekolah_portal",
-    {
-      npsn: cleanNpsn,
-      nama_sekolah: namaSekolah,
-      pin_akses: resolvedPin,
-      paket_aktif: mapModulToPaketAktif(modulAktif),
-      status_langganan: upperStatus === "AKTIF" ? "AKTIF" : "PENDING",
-      expired_at: defaultExpiryDate,
-      jenjang: resolvedJenjang,
-      username: username || null,
-      nama_kepsek: resolvedKepsek || null,
-      nip_kepsek: resolvedNip || null,
-      nama_kontak: resolvedKontak || finalPicName,
-      no_wa: resolvedWa || finalPicWa,
-      kode_promo: kodePromo || null,
-      status_akun: upperStatus
-    },
-    { npsn: cleanNpsn }
-  );
-  if (!resPortal.ok && resPortal.error) {
-    errors.push(`sekolah_portal: ${resPortal.error.message}`);
-  } else if (Array.isArray(resPortal.data) && resPortal.data[0] && resPortal.data[0].pin_akses) {
-    resolvedPin = String(resPortal.data[0].pin_akses).trim();
-  }
-
-  // 3. Tabel `sekolah_modul`
-  if (!sekolahId) {
-    errors.push("sekolah_modul: sekolah_id (uuid) tidak tersedia");
-  } else {
-    for (const mod of PORTAL_MODULES) {
-      const dbKodeModul = mod.dbKode || mapModulToDbSlug(mod.kode);
-      const isOn = Array.isArray(modulAktif)
-        ? modulAktif.includes(mod.kode) || modulAktif.includes(dbKodeModul)
-        : false;
-      const resMod = await safeWritePortalTable(
-        "sekolah_modul",
-        {
-          sekolah_id: sekolahId,
-          kode_modul: dbKodeModul,
-          npsn: cleanNpsn,
-          nama_modul: mod.nama,
-          aktif: isOn,
-          status_modul: isOn ? "AKTIF" : "NONAKTIF",
-          pin_akses: resolvedPin
-        },
-        { sekolah_id: sekolahId, kode_modul: dbKodeModul }
-      );
-      if (!resMod.ok && resMod.error) {
-        errors.push(`sekolah_modul (${dbKodeModul}): ${resMod.error.message}`);
-      }
-    }
-  }
-
-  if (errors.length > 0) {
-    console.warn("Log sinkronisasi latar belakang:", errors);
-  }
-
-  const savedSekolah = Array.isArray(resSekolah.data) && resSekolah.data[0] ? resSekolah.data[0] : null;
-  return {
-    pin: resolvedPin,
-    sekolahId,
-    namaKepsek: resolvedKepsek,
-    nipKepsek: resolvedNip,
-    savedSekolah,
-    ok: errors.length === 0,
-    errors
-  };
-}
-
-function ensureRegisterPrincipalFields() {
-  if (!portalRegisterForm) return;
-
-  let namaKepsekInput = document.getElementById("regNamaKepsek");
-  let nipKepsekInput = document.getElementById("regNipKepsek");
-  const alamatInput = document.getElementById("regAlamat");
-  const submitBtn = portalRegisterForm.querySelector('button[type="submit"]');
-
-  if (!namaKepsekInput) {
-    const wrapperNama = document.createElement("div");
-    wrapperNama.className = "form-group";
-    wrapperNama.style.marginTop = "10px";
-    wrapperNama.innerHTML = `
-      <label for="regNamaKepsek" style="display:block;font-weight:700;margin-bottom:4px;">Nama Kepala Sekolah</label>
-      <input type="text" id="regNamaKepsek" placeholder="Contoh: Abdul Kaharuddin, S.Pd., M.Pd." required style="width:100%;padding:10px 12px;border:1px solid #cbd5e1;border-radius:8px;">
-    `;
-
-    if (alamatInput && alamatInput.parentElement) {
-      alamatInput.parentElement.insertAdjacentElement("afterend", wrapperNama);
-    } else if (submitBtn) {
-      submitBtn.insertAdjacentElement("beforebegin", wrapperNama);
-    } else {
-      portalRegisterForm.appendChild(wrapperNama);
-    }
-    namaKepsekInput = document.getElementById("regNamaKepsek");
-  }
-
-  if (!nipKepsekInput) {
-    const wrapperNip = document.createElement("div");
-    wrapperNip.className = "form-group";
-    wrapperNip.style.marginTop = "10px";
-    wrapperNip.innerHTML = `
-      <label for="regNipKepsek" style="display:block;font-weight:700;margin-bottom:4px;">NIP Kepala Sekolah</label>
-      <input type="text" id="regNipKepsek" placeholder="Masukkan NIP (kosongkan atau isi - jika belum ada)" style="width:100%;padding:10px 12px;border:1px solid #cbd5e1;border-radius:8px;">
-    `;
-
-    const anchorAfterNama = namaKepsekInput?.parentElement;
-    if (anchorAfterNama) {
-      anchorAfterNama.insertAdjacentElement("afterend", wrapperNip);
-    } else if (submitBtn) {
-      submitBtn.insertAdjacentElement("beforebegin", wrapperNip);
-    } else {
-      portalRegisterForm.appendChild(wrapperNip);
-    }
-  }
-}
-
-async function fetchPrincipalFromPengaturanWaktu(npsn, sekolahId) {
-  if (!portalSupabase || (!npsn && !sekolahId)) return { namaKepsek: "", nipKepsek: "" };
-  try {
-    let query = portalSupabase.from("pengaturan_waktu").select("kunci_waktu, nilai");
-    query = npsn ? query.eq("npsn", npsn) : query.eq("sekolah_id", String(sekolahId));
-    const { data, error } = await query;
-    if (error || !Array.isArray(data)) return { namaKepsek: "", nipKepsek: "" };
-
-    let namaKepsek = "";
-    let nipKepsek = "";
-    data.forEach((row) => {
-      const k = String(row.kunci_waktu || "").trim();
-      const v = String(row.nilai || "").trim();
-      if (k === "PRINCIPAL_NAME" && v) namaKepsek = v;
-      if (k === "PRINCIPAL_NIP" && v) nipKepsek = v;
-    });
-    return { namaKepsek, nipKepsek };
-  } catch (e) {
-    return { namaKepsek: "", nipKepsek: "" };
-  }
-}
-
-async function syncSchoolIdentityToPengaturanWaktu({ npsn, sekolahId, namaSekolah, namaKepsek, nipKepsek }) {
-  if (!portalSupabase || !npsn) return;
-  const autoPeriod = computeAutoAcademicPeriod(new Date());
-  const sekIdText = sekolahId ? String(sekolahId) : null;
-
-  const items = [
-    { kunci_waktu: "SCHOOL_NAME", nilai: namaSekolah || "" },
-    { kunci_waktu: "ACADEMIC_YEAR", nilai: autoPeriod.academicYear },
-    { kunci_waktu: "SEMESTER", nilai: autoPeriod.semester },
-    { kunci_waktu: "PRINCIPAL_NAME", nilai: namaKepsek || "" },
-    { kunci_waktu: "PRINCIPAL_NIP", nilai: nipKepsek || "" }
-  ];
-
-  for (const it of items) {
-    try {
-      await safeWritePortalTable(
-        "pengaturan_waktu",
-        {
-          npsn,
-          sekolah_id: sekIdText,
-          kunci_waktu: it.kunci_waktu,
-          nilai: it.nilai
-        },
-        { npsn, kunci_waktu: it.kunci_waktu }
-      );
-    } catch (_) {}
-  }
-}
-
-function setPortalStatus(msg, isError = false) {
-  if (!portalStatusMsg) return;
-  portalStatusMsg.classList.remove("hidden");
-  portalStatusMsg.textContent = msg;
-  portalStatusMsg.style.background = isError ? "#fef2f2" : "#eff6ff";
-  portalStatusMsg.style.color = isError ? "#991b1b" : "#1e3a8a";
-}
-
-function renderActiveSchoolCard(school) {
-  if (!portalActiveSchoolBox || !school) return;
-  portalActiveSchoolBox.classList.remove("hidden");
-
-  const autoPeriod = computeAutoAcademicPeriod(new Date());
-  const namaKepsek = String(school.nama_kepsek || localStorage.getItem("EDUMARKET_PRINCIPAL_NAME") || "").trim();
-  const nipKepsek = String(school.nip_kepsek || localStorage.getItem("EDUMARKET_PRINCIPAL_NIP") || "").trim();
-  const pinAkses = String(school.pin_akses || localStorage.getItem("EDUMARKET_ACCESS_PIN") || "").trim();
-
-  const titleEl = document.getElementById("activeSchoolTitle");
-  const metaEl = document.getElementById("activeSchoolMeta");
-  if (titleEl) titleEl.textContent = `${school.nama_sekolah} (${school.npsn})`;
-  if (metaEl) {
-    const kepsekInfo = namaKepsek ? ` • Kepsek: ${namaKepsek}${nipKepsek ? ` (NIP. ${nipKepsek})` : ""}` : "";
-    const pinInfo = pinAkses ? ` • PIN Akses: ${pinAkses}` : "";
-    metaEl.textContent = `Jenjang: ${school.jenjang || "-"} • T.A. ${autoPeriod.academicYear} (${autoPeriod.semester})${kepsekInfo}${pinInfo}`;
-  }
-
-  const queryParams = new URLSearchParams({
-    npsn: school.npsn || "",
-    sekolah_id: school.id || "",
-    nama_sekolah: school.nama_sekolah || "",
-    tahun_ajaran: autoPeriod.academicYear,
-    semester: autoPeriod.semester
-  });
-  if (namaKepsek) queryParams.set("nama_kepsek", namaKepsek);
-  if (nipKepsek) queryParams.set("nip_kepsek", nipKepsek);
-  if (pinAkses) queryParams.set("pin", pinAkses);
-  const query = queryParams.toString();
-
-  const absensiLink = document.getElementById("launchAbsensiLink");
-  const cbtLink = document.getElementById("launchCbtLink");
-  const nilaiLink = document.getElementById("launchNilaiLink");
-  const ppdbLink = document.getElementById("launchPpdbLink");
-
-  if (absensiLink) absensiLink.href = `https://absensi.edumarket.id/?${query}`;
-  if (cbtLink) cbtLink.href = `https://cbt.edumarket.id/?${query}`;
-  if (nilaiLink) nilaiLink.href = `https://nilai.edumarket.id/?${query}`;
-  if (ppdbLink) ppdbLink.href = `https://ppdb.edumarket.id/?${query}`;
-}
-
-function openPortalModal(defaultTab = "login") {
-  if (!portalModal) return;
-  ensureRegisterPrincipalFields();
-  portalModal.classList.remove("hidden");
-  portalTabs.forEach((t) => t.classList.toggle("active", t.getAttribute("data-tab") === defaultTab));
-  if (defaultTab === "login") {
-    portalLoginForm?.classList.remove("hidden");
-    portalRegisterForm?.classList.add("hidden");
-  } else {
-    portalLoginForm?.classList.add("hidden");
-    portalRegisterForm?.classList.remove("hidden");
-  }
-
-  const cachedNpsn = localStorage.getItem("EDUMARKET_NPSN");
-  const cachedNama = localStorage.getItem("EDUMARKET_SCHOOL_NAME");
-  const cachedJenjang = localStorage.getItem("EDUMARKET_JENJANG");
-  const cachedId = localStorage.getItem("EDUMARKET_SCHOOL_ID");
-  const cachedKepsek = localStorage.getItem("EDUMARKET_PRINCIPAL_NAME") || "";
-  const cachedNip = localStorage.getItem("EDUMARKET_PRINCIPAL_NIP") || "";
-  const cachedPin = localStorage.getItem("EDUMARKET_ACCESS_PIN") || "";
-
-  if (cachedNpsn && cachedNama) {
-    renderActiveSchoolCard({
-      id: cachedId,
-      npsn: cachedNpsn,
-      nama_sekolah: cachedNama,
-      jenjang: cachedJenjang,
-      nama_kepsek: cachedKepsek,
-      nip_kepsek: cachedNip,
-      pin_akses: cachedPin
-    });
-  }
-}
-
-[openPortalBtn, heroPortalBtn, orderPortalBtn].forEach((btn) => {
-  if (btn) btn.addEventListener("click", () => openPortalModal("login"));
-});
-
-if (closePortalBtn && portalModal) {
-  closePortalBtn.addEventListener("click", () => portalModal.classList.add("hidden"));
-  portalModal.addEventListener("click", (e) => {
-    if (e.target === portalModal) portalModal.classList.add("hidden");
-  });
-}
-
-portalTabs.forEach((tab) => {
-  tab.addEventListener("click", () => {
-    const mode = tab.getAttribute("data-tab");
-    openPortalModal(mode);
-  });
-});
-
-if (portalLoginForm) {
-  portalLoginForm.addEventListener("submit", async (e) => {
-    e.preventDefault();
-    const npsn = document.getElementById("loginNpsn").value.trim();
-    if (!npsn) return;
-    if (!portalSupabase) {
-      setPortalStatus("Klien Supabase belum siap.", true);
-      return;
-    }
-
-    setPortalStatus("Mencari & menyelaraskan data sekolah berdasarkan NPSN...");
-    const { data, error } = await portalSupabase
-      .from("sekolah")
-      .select("*")
-      .eq("npsn", npsn)
-      .maybeSingle();
-
-    if (error) {
-      setPortalStatus("Gagal memuat data: " + error.message, true);
-      return;
-    }
-    if (!data) {
-      setPortalStatus("NPSN belum terdaftar. Silakan pindah ke tab Daftar Sekolah Baru.", true);
-      return;
-    }
-
-    const fromCfg = await fetchPrincipalFromPengaturanWaktu(data.npsn, data.id);
-    const namaKepsek = String(data.nama_kepsek || fromCfg.namaKepsek || "").trim();
-    const nipKepsek = String(data.nip_kepsek || fromCfg.nipKepsek || "").trim();
-
-    let aktifMod = ["ABSENSI_QR"];
-    let statusAkun = String(data.status_akun || "aktif").toUpperCase() === "AKTIF" ? "AKTIF" : "PENDING";
-    let usernameVal = null;
-    let kodePromoVal = null;
-
-    try {
-      const { data: akunData } = await portalSupabase
-        .from("sekolah_akun")
-        .select("modul_aktif, status_akun, username, kode_promo")
-        .eq("npsn", data.npsn)
-        .maybeSingle();
-      if (akunData) {
-        if (Array.isArray(akunData.modul_aktif) && akunData.modul_aktif.length > 0) {
-          aktifMod = akunData.modul_aktif;
+        if (
+          tableName === "sekolah_modul" &&
+          /kode_modul_check/i.test(msg) &&
+          Object.prototype.hasOwnProperty.call(workingPayload, "kode_modul")
+        ) {
+          const slug = mapModulToDbSlug(workingPayload.kode_modul);
+          if (slug && workingPayload.kode_modul !== slug) {
+            workingPayload.kode_modul = slug;
+            if (Object.prototype.hasOwnProperty.call(workingMatch, "kode_modul")) {
+              workingMatch.kode_modul = slug;
+            }
+            continue;
+          }
         }
-        if (akunData.status_akun) {
-          statusAkun = String(akunData.status_akun).toUpperCase();
+
+        if (
+          tableName === "sekolah_portal" &&
+          /pin_akses/i.test(msg) &&
+          (/unique/i.test(msg) || /duplicate/i.test(msg))
+        ) {
+          workingPayload.pin_akses = await generateUniquePortalPin(workingPayload.npsn || "");
+          continue;
         }
-        usernameVal = akunData.username || null;
-        kodePromoVal = akunData.kode_promo || null;
+
+        if (
+          tableName === "sekolah" &&
+          /foreign key constraint/i.test(msg) &&
+          /jenjang/i.test(msg) &&
+          Object.prototype.hasOwnProperty.call(workingPayload, "jenjang")
+        ) {
+          try {
+            const { data: cfgRows } = await sb.from("jenjang_config").select("jenjang").limit(5);
+            const fallbackJenjang = Array.isArray(cfgRows) && cfgRows[0]?.jenjang ? cfgRows[0].jenjang : null;
+            if (fallbackJenjang && workingPayload.jenjang !== fallbackJenjang) {
+              workingPayload.jenjang = fallbackJenjang;
+              continue;
+            }
+          } catch (_) {}
+        }
+
+        return { ok: false, data: null, error: res.error };
       }
-    } catch (_) {}
 
-    const synced = await syncPortalAndModules({
-      npsn: data.npsn,
-      namaSekolah: data.nama_sekolah || "",
-      jenjang: data.jenjang || "",
-      alamat: data.alamat || "",
-      namaKepsek,
-      nipKepsek,
-      namaKontak: data.nama_pic || "",
-      noWa: data.no_wa_pic || data.no_wa || "",
-      username: usernameVal,
-      kodePromo: kodePromoVal,
-      statusAkun,
-      modulAktif: aktifMod
-    });
-
-    const finalPin = synced.pin || "";
-    localStorage.setItem("EDUMARKET_NPSN", data.npsn);
-    localStorage.setItem("EDUMARKET_SCHOOL_ID", data.id || "");
-    localStorage.setItem("EDUMARKET_SCHOOL_NAME", data.nama_sekolah || "");
-    localStorage.setItem("EDUMARKET_JENJANG", data.jenjang || "");
-    localStorage.setItem("EDUMARKET_PRINCIPAL_NAME", namaKepsek);
-    localStorage.setItem("EDUMARKET_PRINCIPAL_NIP", nipKepsek);
-    if (finalPin) localStorage.setItem("EDUMARKET_ACCESS_PIN", finalPin);
-
-    const enrichedSchool = {
-      ...data,
-      nama_kepsek: namaKepsek,
-      nip_kepsek: nipKepsek,
-      pin_akses: finalPin
-    };
-    setPortalStatus("Akun sekolah ditemukan dan diselaraskan. Silakan buka modul yang tersedia di bawah.");
-    renderActiveSchoolCard(enrichedSchool);
-  });
-}
-
-if (portalRegisterForm) {
-  ensureRegisterPrincipalFields();
-  portalRegisterForm.addEventListener("submit", async (e) => {
-    e.preventDefault();
-    ensureRegisterPrincipalFields();
-
-    const npsn = document.getElementById("regNpsn").value.trim();
-    const namaSekolah = document.getElementById("regNamaSekolah").value.trim();
-    const jenjang = normalizeJenjangForFk(document.getElementById("regJenjang").value);
-    const alamat = document.getElementById("regAlamat")?.value.trim() || "";
-    const namaKepsek = document.getElementById("regNamaKepsek")?.value.trim() || "";
-    const nipKepsek = document.getElementById("regNipKepsek")?.value.trim() || "";
-
-    if (!npsn || !namaSekolah || !jenjang || !namaKepsek) {
-      setPortalStatus("NPSN, Nama Sekolah, Jenjang, dan Nama Kepala Sekolah wajib diisi.", true);
-      return;
-    }
-    if (!portalSupabase) {
-      setPortalStatus("Klien Supabase belum siap.", true);
-      return;
+      return { ok: false, data: null, error: { message: `Gagal menyimpan ke ${tableName}` } };
     }
 
-    setPortalStatus("Menyimpan pendaftaran sekolah, PIN akses & modul...");
+    async function syncPengaturanWaktu({ npsn, sekolahId, namaSekolah, namaKepsek, nipKepsek }) {
+      if (!npsn) return;
+      const autoPeriod = computeAutoAcademicPeriod(new Date());
+      const sekIdText = sekolahId ? String(sekolahId) : null;
 
-    const synced = await syncPortalAndModules({
+      const items = [
+        { kunci_waktu: "SCHOOL_NAME", nilai: namaSekolah || "" },
+        { kunci_waktu: "ACADEMIC_YEAR", nilai: autoPeriod.academicYear },
+        { kunci_waktu: "SEMESTER", nilai: autoPeriod.semester }
+      ];
+      if (namaKepsek) items.push({ kunci_waktu: "PRINCIPAL_NAME", nilai: namaKepsek });
+      if (nipKepsek) items.push({ kunci_waktu: "PRINCIPAL_NIP", nilai: nipKepsek });
+
+      for (const it of items) {
+        try {
+          await safeWriteTable(
+            "pengaturan_waktu",
+            {
+              npsn,
+              sekolah_id: sekIdText,
+              kunci_waktu: it.kunci_waktu,
+              nilai: it.nilai
+            },
+            { npsn, kunci_waktu: it.kunci_waktu }
+          );
+        } catch (_) {}
+      }
+    }
+
+    async function syncAllSchoolTables({
       npsn,
       namaSekolah,
       jenjang,
-      alamat,
       namaKepsek,
       nipKepsek,
-      statusAkun: "PENDING",
-      modulAktif: ["ABSENSI_QR"]
-    });
+      username,
+      namaKontak,
+      noWa,
+      kodePromo,
+      modulAktif = [],
+      pinAkses = "",
+      statusAkun = "PENDING"
+    }) {
+      const cleanNpsn = String(npsn || "").trim();
+      if (!cleanNpsn) return { pin: "", sekolahId: null, ok: false, errors: ["NPSN kosong"] };
 
-    if (!synced.ok && !synced.savedSekolah) {
-      setPortalStatus("Gagal mendaftarkan sekolah: " + (synced.errors[0] || "Terjadi kesalahan"), true);
-      return;
+      const errors = [];
+      let resolvedPin = String(pinAkses || "").trim();
+      let resolvedKepsek = String(namaKepsek || "").trim();
+      let resolvedNipKepsek = String(nipKepsek || "").trim();
+      let resolvedKontak = String(namaKontak || "").trim();
+      let resolvedWa = String(noWa || "").trim();
+      let resolvedJenjang = normalizeJenjangForFk(jenjang);
+      let existingExpiry = null;
+
+      try {
+        const { data: existingPortal } = await sb
+          .from("sekolah_portal")
+          .select("*")
+          .eq("npsn", cleanNpsn)
+          .maybeSingle();
+
+        if (existingPortal) {
+          if (!resolvedPin && existingPortal.pin_akses) {
+            resolvedPin = String(existingPortal.pin_akses).trim();
+          }
+          if (!resolvedKepsek) resolvedKepsek = String(existingPortal.nama_kepsek || "").trim();
+          if (!resolvedNipKepsek) resolvedNipKepsek = String(existingPortal.nip_kepsek || "").trim();
+          if (!resolvedKontak) resolvedKontak = String(existingPortal.nama_kontak || "").trim();
+          if (!resolvedWa) resolvedWa = String(existingPortal.no_wa || "").trim();
+          if (existingPortal.expired_at) existingExpiry = existingPortal.expired_at;
+        }
+      } catch (_) {}
+
+      try {
+        const { data: existingSekolah } = await sb
+          .from("sekolah")
+          .select("*")
+          .eq("npsn", cleanNpsn)
+          .maybeSingle();
+
+        if (existingSekolah) {
+          if (!resolvedKepsek) resolvedKepsek = String(existingSekolah.nama_kepsek || "").trim();
+          if (!resolvedNipKepsek) resolvedNipKepsek = String(existingSekolah.nip_kepsek || "").trim();
+          if (!resolvedKontak) resolvedKontak = String(existingSekolah.nama_pic || "").trim();
+          if (!resolvedWa) resolvedWa = String(existingSekolah.no_wa_pic || existingSekolah.no_wa || "").trim();
+          if (!jenjang && existingSekolah.jenjang) resolvedJenjang = normalizeJenjangForFk(existingSekolah.jenjang);
+          if (!existingExpiry && existingSekolah.masa_berlaku_hingga) {
+            existingExpiry = existingSekolah.masa_berlaku_hingga;
+          }
+        }
+      } catch (_) {}
+
+      if (!resolvedPin) {
+        resolvedPin = await generateUniquePortalPin(cleanNpsn);
+      }
+
+      const finalPicName = resolvedKontak || resolvedKepsek || "Operator Sekolah";
+      const finalPicWa = resolvedWa || "080000000000";
+      const upperStatus = String(statusAkun || "PENDING").toUpperCase();
+      const schoolStatus = upperStatus === "AKTIF" ? "aktif" : "pending";
+      const defaultExpiryDate = existingExpiry
+        ? String(existingExpiry).slice(0, 10)
+        : new Date(Date.now() + 14 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
+      const defaultExpiryTs = existingExpiry || new Date(Date.now() + 14 * 24 * 60 * 60 * 1000).toISOString();
+
+      const resSekolah = await safeWriteTable(
+        "sekolah",
+        {
+          npsn: cleanNpsn,
+          nama_sekolah: namaSekolah,
+          jenjang: resolvedJenjang,
+          nama_pic: finalPicName,
+          no_wa_pic: finalPicWa,
+          status_akun: schoolStatus,
+          masa_berlaku_hingga: defaultExpiryTs,
+          nama_kepsek: resolvedKepsek || null,
+          nip_kepsek: resolvedNipKepsek || null,
+          no_wa: resolvedWa || null
+        },
+        { npsn: cleanNpsn }
+      );
+      if (!resSekolah.ok && resSekolah.error) {
+        errors.push(`sekolah: ${resSekolah.error.message}`);
+      }
+
+      let sekolahId = null;
+      if (Array.isArray(resSekolah.data) && resSekolah.data[0] && resSekolah.data[0].id) {
+        sekolahId = resSekolah.data[0].id;
+      } else {
+        try {
+          const { data: rowSekolah } = await sb
+            .from("sekolah")
+            .select("id")
+            .eq("npsn", cleanNpsn)
+            .maybeSingle();
+          if (rowSekolah && rowSekolah.id) sekolahId = rowSekolah.id;
+        } catch (_) {}
+      }
+
+      const paketAktif = mapModulToPaketAktif(modulAktif);
+      const resPortal = await safeWriteTable(
+        "sekolah_portal",
+        {
+          npsn: cleanNpsn,
+          nama_sekolah: namaSekolah,
+          pin_akses: resolvedPin,
+          paket_aktif: paketAktif,
+          status_langganan: upperStatus === "AKTIF" ? "AKTIF" : "PENDING",
+          expired_at: defaultExpiryDate,
+          jenjang: resolvedJenjang,
+          username: username || null,
+          nama_kepsek: resolvedKepsek || null,
+          nip_kepsek: resolvedNipKepsek || null,
+          nama_kontak: resolvedKontak || finalPicName,
+          no_wa: resolvedWa || finalPicWa,
+          kode_promo: kodePromo || null,
+          status_akun: upperStatus
+        },
+        { npsn: cleanNpsn }
+      );
+      if (!resPortal.ok && resPortal.error) {
+        errors.push(`sekolah_portal: ${resPortal.error.message}`);
+      } else if (Array.isArray(resPortal.data) && resPortal.data[0] && resPortal.data[0].pin_akses) {
+        resolvedPin = String(resPortal.data[0].pin_akses).trim();
+      }
+
+      if (!sekolahId) {
+        errors.push("sekolah_modul: sekolah_id (uuid) tidak tersedia");
+      } else {
+        for (const p of ETALASE_PRODUK) {
+          const dbKodeModul = p.dbKode || mapModulToDbSlug(p.kode);
+          const isOn = Array.isArray(modulAktif)
+            ? modulAktif.includes(p.kode) || modulAktif.includes(dbKodeModul)
+            : false;
+          const resMod = await safeWriteTable(
+            "sekolah_modul",
+            {
+              sekolah_id: sekolahId,
+              kode_modul: dbKodeModul,
+              npsn: cleanNpsn,
+              nama_modul: p.nama,
+              aktif: isOn,
+              status_modul: isOn ? "AKTIF" : "NONAKTIF",
+              pin_akses: resolvedPin
+            },
+            { sekolah_id: sekolahId, kode_modul: dbKodeModul }
+          );
+          if (!resMod.ok && resMod.error) {
+            errors.push(`sekolah_modul (${dbKodeModul}): ${resMod.error.message}`);
+          }
+        }
+      }
+
+      if (errors.length > 0) {
+        console.warn("Log sinkronisasi latar belakang:", errors);
+      }
+
+      return {
+        pin: resolvedPin,
+        sekolahId,
+        namaKepsek: resolvedKepsek,
+        nipKepsek: resolvedNipKepsek,
+        ok: errors.length === 0,
+        errors
+      };
     }
 
-    const saved = synced.savedSekolah || { npsn, nama_sekolah: namaSekolah, jenjang, alamat };
+    function buildModuleUrl(baseUrl, npsn, akun = null) {
+      if (!baseUrl) return "";
+      const params = new URLSearchParams({ npsn: npsn || "" });
+      const kepsek = akun?.nama_kepsek || localStorage.getItem("PRINCIPAL_NAME") || "";
+      const nip = akun?.nip_kepsek || localStorage.getItem("PRINCIPAL_NIP") || "";
+      if (kepsek) params.set("nama_kepsek", kepsek);
+      if (nip) params.set("nip_kepsek", nip);
+      return `${baseUrl}?${params.toString()}`;
+    }
 
-    try {
-      await syncSchoolIdentityToPengaturanWaktu({
-        npsn: saved.npsn || npsn,
-        sekolahId: synced.sekolahId || saved.id || "",
-        namaSekolah: saved.nama_sekolah || namaSekolah,
-        namaKepsek,
-        nipKepsek
+    const ETALASE_PRODUK = [
+      {
+        kode: "ABSENSI_QR",
+        dbKode: "absensi",
+        nama: "Absensi Murid (QR Code)",
+        deskripsi: "Scan QR harian pagi/siang, antrean sinkronisasi, cetak kartu pelajar QR, dan laporan kehadiran.",
+        hargaNormal: 600000,
+        ikon: "fa-qrcode",
+        warna: "bg-blue-600",
+        url: "https://absensi.edumarket.id",
+        tersedia: true
+      },
+      {
+        kode: "CBT_UJIAN",
+        dbKode: "cbt",
+        nama: "Sistem Ujian (CBT)",
+        deskripsi: "Ujian berbasis komputer terjadwal dengan pengawasan sesi, bank soal, dan rekap hasil ujian.",
+        hargaNormal: 600000,
+        ikon: "fa-laptop-code",
+        warna: "bg-indigo-600",
+        url: "",
+        tersedia: false
+      },
+      {
+        kode: "E_NILAI",
+        dbKode: "e_nilai",
+        nama: "e-Nilai & Rapor",
+        deskripsi: "Pengolahan nilai mapel, leger kolektif, capaian kompetensi, dan cetak rapor sekolah.",
+        hargaNormal: 600000,
+        ikon: "fa-file-lines",
+        warna: "bg-emerald-600",
+        url: "",
+        tersedia: false
+      },
+      {
+        kode: "PPDB_ONLINE",
+        dbKode: "ppdb",
+        nama: "PPDB Online Sekolah",
+        deskripsi: "Formulir pendaftaran peserta didik baru, verifikasi berkas, dan rekap pendaftar terpusat.",
+        hargaNormal: 500000,
+        ikon: "fa-user-plus",
+        warna: "bg-teal-600",
+        url: "",
+        tersedia: false
+      },
+      {
+        kode: "WEBSITE_SEKOLAH",
+        dbKode: "website",
+        nama: "Website Profil Sekolah",
+        deskripsi: "Halaman informasi resmi sekolah, jurusan/program keahlian, berita kegiatan, dan kontak.",
+        hargaNormal: 500000,
+        ikon: "fa-globe",
+        warna: "bg-cyan-700",
+        url: "",
+        tersedia: false
+      }
+    ];
+
+    let currentSchool = null;
+    let appliedPromo = null;
+    let schoolModulesMap = {};
+    let schoolPortalPin = "";
+
+    function formatRupiah(num) {
+      return "Rp" + Number(num || 0).toLocaleString("id-ID");
+    }
+
+    function escapeAttr(val) {
+      return String(val || "")
+        .replace(/&/g, "&amp;")
+        .replace(/"/g, "&quot;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;");
+    }
+
+    async function copyModulePin(pinText, btnEl) {
+      const cleanPin = String(pinText || "").trim();
+      if (!cleanPin) return;
+      try {
+        await navigator.clipboard.writeText(cleanPin);
+      } catch (_) {
+        const tmp = document.createElement("input");
+        tmp.value = cleanPin;
+        document.body.appendChild(tmp);
+        tmp.select();
+        document.execCommand("copy");
+        document.body.removeChild(tmp);
+      }
+      if (btnEl) {
+        const prevHtml = btnEl.innerHTML;
+        btnEl.innerHTML = `<i class="fa-solid fa-check"></i> Tersalin`;
+        setTimeout(() => {
+          btnEl.innerHTML = prevHtml;
+        }, 1600);
+      }
+    }
+
+    async function loadSchoolPortalAndModulePins(akun) {
+      schoolModulesMap = {};
+      schoolPortalPin = "";
+
+      const npsn = String(akun?.npsn || "").trim();
+      if (!npsn) return;
+
+      const synced = await syncAllSchoolTables({
+        npsn,
+        namaSekolah: akun.nama_sekolah,
+        jenjang: akun.jenjang,
+        namaKepsek: akun.nama_kepsek || "",
+        nipKepsek: akun.nip_kepsek || "",
+        username: akun.username,
+        namaKontak: akun.nama_kontak || "",
+        noWa: akun.no_wa || "",
+        kodePromo: akun.kode_promo || null,
+        modulAktif: akun.modul_aktif || [],
+        pinAkses: schoolPortalPin,
+        statusAkun: akun.status_akun || "AKTIF"
       });
-    } catch (syncErr) {
-      console.warn("Sinkronisasi ke pengaturan_waktu:", syncErr);
+
+      if (synced.namaKepsek && !akun.nama_kepsek) {
+        akun.nama_kepsek = synced.namaKepsek;
+        localStorage.setItem("PRINCIPAL_NAME", synced.namaKepsek);
+      }
+      if (synced.nipKepsek && !akun.nip_kepsek) {
+        akun.nip_kepsek = synced.nipKepsek;
+        localStorage.setItem("PRINCIPAL_NIP", synced.nipKepsek);
+      }
+
+      try {
+        const { data: portalRow } = await sb
+          .from("sekolah_portal")
+          .select("*")
+          .eq("npsn", npsn)
+          .maybeSingle();
+
+        if (portalRow && portalRow.pin_akses) {
+          schoolPortalPin = String(portalRow.pin_akses).trim();
+        }
+      } catch (_) {}
+
+      if (!schoolPortalPin && synced.pin) {
+        schoolPortalPin = synced.pin;
+      }
+
+      if (synced.sekolahId) {
+        try {
+          const { data: modRows } = await sb
+            .from("sekolah_modul")
+            .select("*")
+            .eq("sekolah_id", synced.sekolahId);
+
+          if (Array.isArray(modRows)) {
+            modRows.forEach((row) => {
+              if (!row || !row.kode_modul) return;
+              const modPin = String(row.pin_akses || "").trim() || schoolPortalPin;
+              const entry = {
+                aktif: row.aktif === false ? false : true,
+                status_modul: row.status_modul || "AKTIF",
+                pin_akses: modPin
+              };
+              schoolModulesMap[row.kode_modul] = entry;
+              const prodMatch = ETALASE_PRODUK.find(
+                (p) => p.dbKode === row.kode_modul || p.kode === row.kode_modul
+              );
+              if (prodMatch) {
+                schoolModulesMap[prodMatch.kode] = entry;
+              }
+            });
+          }
+        } catch (_) {}
+      }
     }
 
-    localStorage.setItem("EDUMARKET_NPSN", saved.npsn || npsn);
-    localStorage.setItem("EDUMARKET_SCHOOL_ID", synced.sekolahId || saved.id || "");
-    localStorage.setItem("EDUMARKET_SCHOOL_NAME", saved.nama_sekolah || namaSekolah);
-    localStorage.setItem("EDUMARKET_JENJANG", saved.jenjang || jenjang);
-    localStorage.setItem("EDUMARKET_PRINCIPAL_NAME", namaKepsek);
-    localStorage.setItem("EDUMARKET_PRINCIPAL_NIP", nipKepsek);
-    if (synced.pin) localStorage.setItem("EDUMARKET_ACCESS_PIN", synced.pin);
+    function showAuthAlert(message, type = "info") {
+      const box = document.getElementById("auth-alert");
+      const styles = {
+        info: "bg-sky-50 text-sky-900 border border-sky-200",
+        success: "bg-emerald-50 text-emerald-900 border border-emerald-200",
+        error: "bg-rose-50 text-rose-900 border border-rose-200",
+        warn: "bg-amber-50 text-amber-900 border border-amber-200"
+      };
+      box.className = `mb-4 p-3.5 rounded-2xl text-xs font-semibold leading-relaxed ${styles[type] || styles.info}`;
+      box.innerHTML = message;
+      box.classList.remove("hidden");
+    }
 
-    const enrichedSaved = {
-      ...saved,
-      npsn: saved.npsn || npsn,
-      nama_sekolah: saved.nama_sekolah || namaSekolah,
-      jenjang: saved.jenjang || jenjang,
-      nama_kepsek: namaKepsek,
-      nip_kepsek: nipKepsek,
-      pin_akses: synced.pin || ""
-    };
+    function hideAuthAlert() {
+      document.getElementById("auth-alert").classList.add("hidden");
+    }
 
-    setPortalStatus("Sekolah, identitas Kepala Sekolah, PIN akses, dan modul berhasil disinkronkan!");
-    renderActiveSchoolCard(enrichedSaved);
-  });
-}
+    function switchAuthTab(tab) {
+      hideAuthAlert();
+      const isLogin = tab === "login";
+      const isRegister = tab === "register";
+      const isForgot = tab === "forgot";
 
-ensureRegisterPrincipalFields();
-refreshCartSummary();
+      document.getElementById("form-login").classList.toggle("hidden", !isLogin);
+      document.getElementById("form-register").classList.toggle("hidden", !isRegister);
+      document.getElementById("form-forgot").classList.toggle("hidden", !isForgot);
+
+      document.getElementById("tab-login").className = (isLogin || isForgot)
+        ? "py-2.5 rounded-xl text-xs sm:text-sm font-extrabold bg-[#0b3c5d] text-white shadow transition"
+        : "py-2.5 rounded-xl text-xs sm:text-sm font-extrabold text-slate-600 hover:text-slate-900 transition";
+
+      document.getElementById("tab-register").className = isRegister
+        ? "py-2.5 rounded-xl text-xs sm:text-sm font-extrabold bg-emerald-600 text-white shadow transition"
+        : "py-2.5 rounded-xl text-xs sm:text-sm font-extrabold text-slate-600 hover:text-slate-900 transition";
+
+      if (isForgot) {
+        const typedUser = document.getElementById("login-username").value.trim().toLowerCase();
+        if (typedUser && !document.getElementById("reset-username").value) {
+          document.getElementById("reset-username").value = typedUser;
+        }
+      }
+    }
+
+    async function hashPassword(text) {
+      const str = String(text ?? "");
+      if (typeof crypto !== "undefined" && crypto.subtle && typeof crypto.subtle.digest === "function") {
+        const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(str));
+        return Array.from(new Uint8Array(buf)).map((b) => b.toString(16).padStart(2, "0")).join("");
+      }
+
+      let h1 = 0x811c9dc5;
+      let h2 = 0x01000193;
+      let h3 = 0xdeadbeef;
+      let h4 = 0x12345678;
+      for (let i = 0; i < str.length; i++) {
+        const ch = str.charCodeAt(i);
+        h1 = Math.imul(h1 ^ ch, 0x01000193) >>> 0;
+        h2 = Math.imul(h2 ^ (ch + i), 0x85ebca6b) >>> 0;
+        h3 = Math.imul(h3 ^ (ch * 31), 0xc2b2ae35) >>> 0;
+        h4 = (Math.imul(h4, 31) + ch + i) >>> 0;
+      }
+      return [h1, h2, h3, h4].map((n) => n.toString(16).padStart(8, "0")).join("").padEnd(64, "0");
+    }
+
+    async function handleForgotPassword(e) {
+      e.preventDefault();
+      hideAuthAlert();
+
+      const btn = document.getElementById("btn-reset-password");
+      const npsn = document.getElementById("reset-npsn").value.trim();
+      const username = document.getElementById("reset-username").value.trim().toLowerCase();
+      const noWa = document.getElementById("reset-wa").value.trim();
+      const newPass = document.getElementById("reset-new-password").value;
+      const confirmPass = document.getElementById("reset-confirm-password").value;
+
+      if (newPass !== confirmPass) {
+        showAuthAlert("Konfirmasi password baru tidak cocok. Pastikan kedua kolom password sama.", "error");
+        return;
+      }
+
+      btn.disabled = true;
+      btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> Memverifikasi & menyimpan...`;
+
+      try {
+        const newHash = await hashPassword(newPass);
+        const { data, error } = await sb.rpc("reset_school_password", {
+          p_npsn: npsn,
+          p_username: username,
+          p_no_wa: noWa,
+          p_new_password_hash: newHash
+        });
+
+        if (error) throw error;
+
+        if (!data || data.ok !== true) {
+          showAuthAlert((data && data.message) || "Verifikasi gagal. Periksa kembali NPSN, username, dan nomor WA terdaftar.", "error");
+          return;
+        }
+
+        document.getElementById("form-forgot").reset();
+        switchAuthTab("login");
+        document.getElementById("login-username").value = username;
+        document.getElementById("login-password").value = "";
+
+        showAuthAlert(
+          `Password untuk <strong>${data.nama_sekolah}</strong> (${data.username}) berhasil diperbarui. Silakan login menggunakan password baru Anda.`,
+          "success"
+        );
+      } catch (err) {
+        showAuthAlert(`Gagal mereset password: ${err.message}`, "error");
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = `<i class="fa-solid fa-key"></i> Simpan Password Baru`;
+      }
+    }
+
+    async function validatePromoCode(rawCode) {
+      const kode = (rawCode || "").trim().toUpperCase();
+      if (!kode) return null;
+
+      const { data, error } = await sb
+        .from("kode_promo")
+        .select("kode, keterangan, potongan_persen, kuota, terpakai, aktif")
+        .eq("kode", kode)
+        .maybeSingle();
+
+      if (error || !data || !data.aktif) return { valid: false, pesan: "Kode promo tidak ditemukan atau tidak aktif." };
+      if (Number(data.terpakai || 0) >= Number(data.kuota || 0)) {
+        return { valid: false, pesan: "Kuota kode promo sudah habis." };
+      }
+      return { valid: true, data };
+    }
+
+    async function cekKodePromo() {
+      const fb = document.getElementById("promo-feedback");
+      const raw = document.getElementById("reg-promo").value;
+      if (!raw.trim()) {
+        appliedPromo = null;
+        fb.className = "text-[11px] mt-1 text-slate-500";
+        fb.textContent = "Kosongkan jika tidak memiliki kode promo.";
+        return;
+      }
+
+      fb.className = "text-[11px] mt-1 text-sky-700 font-semibold";
+      fb.textContent = "Memeriksa kode promo...";
+      const res = await validatePromoCode(raw);
+
+      if (!res || !res.valid) {
+        appliedPromo = null;
+        fb.className = "text-[11px] mt-1 text-rose-600 font-semibold";
+        fb.textContent = res ? res.pesan : "Kode promo tidak valid.";
+        return;
+      }
+
+      appliedPromo = res.data;
+      const labelDiskon = Number(res.data.potongan_persen) >= 100
+        ? "GRATIS 100% (Akses Promo Rekan/Teman)"
+        : `Diskon ${res.data.potongan_persen}%`;
+      fb.className = "text-[11px] mt-1 text-emerald-700 font-bold";
+      fb.textContent = `Kode ${res.data.kode} valid: ${labelDiskon}${res.data.keterangan ? " — " + res.data.keterangan : ""}.`;
+    }
+
+    async function handleRegister(e) {
+      e.preventDefault();
+      hideAuthAlert();
+
+      const btn = document.getElementById("btn-register");
+      const npsn = document.getElementById("reg-npsn").value.trim();
+      const jenjang = normalizeJenjangForFk(document.getElementById("reg-jenjang").value);
+      const namaSekolah = document.getElementById("reg-nama-sekolah").value.trim();
+      const namaKepsek = document.getElementById("reg-nama-kepsek").value.trim();
+      const nipKepsek = document.getElementById("reg-nip-kepsek").value.trim();
+      const username = document.getElementById("reg-username").value.trim().toLowerCase();
+      const password = document.getElementById("reg-password").value;
+      const namaKontak = document.getElementById("reg-kontak").value.trim();
+      const noWa = document.getElementById("reg-wa").value.trim();
+      const promoInput = document.getElementById("reg-promo").value.trim().toUpperCase();
+
+      if (!/^[a-z0-9_.-]{3,30}$/.test(username)) {
+        showAuthAlert("Username minimal 3 karakter (huruf kecil, angka, titik, atau garis bawah, tanpa spasi).", "error");
+        return;
+      }
+
+      let kodePromoFinal = null;
+      if (promoInput) {
+        const promoCheck = await validatePromoCode(promoInput);
+        if (!promoCheck.valid) {
+          showAuthAlert(promoCheck.pesan, "error");
+          return;
+        }
+        kodePromoFinal = promoCheck.data.kode;
+      }
+
+      btn.disabled = true;
+      btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> Mengirim pendaftaran...`;
+
+      try {
+        const { data: existing } = await sb
+          .from("sekolah_akun")
+          .select("id, npsn, username")
+          .or(`npsn.eq.${npsn},username.eq.${username}`)
+          .limit(1);
+
+        if (existing && existing.length > 0) {
+          showAuthAlert("NPSN atau Username tersebut sudah terdaftar. Silakan login atau gunakan data lain.", "error");
+          btn.disabled = false;
+          btn.innerHTML = `<i class="fa-solid fa-paper-plane"></i> Daftar & Kirim Konfirmasi WA`;
+          return;
+        }
+
+        const uniquePin = await generateUniquePortalPin(npsn);
+        const passwordHash = await hashPassword(password);
+
+        const payload = {
+          npsn,
+          nama_sekolah: namaSekolah,
+          jenjang,
+          username,
+          password_hash: passwordHash,
+          no_wa: noWa,
+          nama_kontak: namaKontak,
+          kode_promo: kodePromoFinal,
+          status_akun: "PENDING",
+          modul_aktif: [],
+          role: "sekolah"
+        };
+
+        const akunRes = await safeWriteTable("sekolah_akun", payload);
+        if (!akunRes.ok && akunRes.error) {
+          throw new Error(akunRes.error.message);
+        }
+
+        const syncRes = await syncAllSchoolTables({
+          npsn,
+          namaSekolah,
+          jenjang,
+          namaKepsek,
+          nipKepsek,
+          username,
+          namaKontak,
+          noWa,
+          kodePromo: kodePromoFinal,
+          modulAktif: [],
+          pinAkses: uniquePin,
+          statusAkun: "PENDING"
+        });
+
+        await syncPengaturanWaktu({
+          npsn,
+          sekolahId: syncRes.sekolahId,
+          namaSekolah,
+          namaKepsek,
+          nipKepsek
+        });
+
+        if (kodePromoFinal) {
+          try {
+            await sb.rpc("increment_promo_usage", { p_kode: kodePromoFinal });
+          } catch (_) {}
+        }
+
+        const pesanWa = encodeURIComponent(
+          `Halo Admin EduMarket.id, saya ingin konfirmasi pendaftaran sekolah:\n` +
+          `• Sekolah: ${namaSekolah} (${jenjang})\n` +
+          `• NPSN: ${npsn}\n` +
+          `• Kepala Sekolah: ${namaKepsek}${nipKepsek ? ` (NIP: ${nipKepsek})` : ""}\n` +
+          `• Username: ${username}\n` +
+          `• Penanggung Jawab: ${namaKontak} (${noWa})\n` +
+          `• Kode Promo: ${kodePromoFinal || "-"}\n` +
+          `Mohon persetujuan aktivasi akun di portal.`
+        );
+        const waUrl = `https://wa.me/${ADMIN_WA_NUMBER}?text=${pesanWa}`;
+
+        document.getElementById("form-register").reset();
+        document.getElementById("promo-feedback").textContent = "";
+        switchAuthTab("login");
+        document.getElementById("login-username").value = username;
+
+        showAuthAlert(
+          `Pendaftaran <strong>${namaSekolah}</strong> berhasil dikirim (Status: <strong>MENUNGGU PERSETUJUAN ADMIN</strong>). ` +
+          `Silakan kirim konfirmasi ke WA Admin agar akun segera disetujui:<br>` +
+          `<a href="${waUrl}" target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 mt-2 px-3 py-1.5 rounded-lg bg-emerald-600 text-white font-bold hover:bg-emerald-700">` +
+          `<i class="fa-brands fa-whatsapp"></i> Konfirmasi Sekarang via WhatsApp</a>`,
+          "success"
+        );
+      } catch (err) {
+        showAuthAlert(`Gagal mendaftar: ${err.message}`, "error");
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = `<i class="fa-solid fa-paper-plane"></i> Daftar & Kirim Konfirmasi WA`;
+      }
+    }
+
+    async function enrichAkunWithSekolahMaster(akun) {
+      if (!akun || !akun.npsn) return akun;
+      try {
+        const { data: sek } = await sb
+          .from("sekolah")
+          .select("id, npsn, nama_sekolah, jenjang, nama_kepsek, nip_kepsek, nama_pic, no_wa_pic, no_wa")
+          .eq("npsn", akun.npsn)
+          .maybeSingle();
+
+        if (sek) {
+          return {
+            ...akun,
+            sekolah_id: sek.id,
+            nama_kepsek: sek.nama_kepsek || "",
+            nip_kepsek: sek.nip_kepsek || "",
+            nama_kontak: akun.nama_kontak || sek.nama_pic || "",
+            no_wa: akun.no_wa || sek.no_wa_pic || sek.no_wa || ""
+          };
+        }
+      } catch (_) {}
+      return akun;
+    }
+
+    async function handleLogin(e) {
+      e.preventDefault();
+      hideAuthAlert();
+
+      const btn = document.getElementById("btn-login");
+      const username = document.getElementById("login-username").value.trim().toLowerCase();
+      const password = document.getElementById("login-password").value;
+
+      btn.disabled = true;
+      btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> Memeriksa akun...`;
+
+      try {
+        const passwordHash = await hashPassword(password);
+        const { data: rawAkun, error } = await sb
+          .from("sekolah_akun")
+          .select("*")
+          .eq("username", username)
+          .maybeSingle();
+
+        if (error) throw error;
+        if (!rawAkun || rawAkun.password_hash !== passwordHash) {
+          showAuthAlert("Username atau password tidak sesuai.", "error");
+          return;
+        }
+
+        const akun = await enrichAkunWithSekolahMaster(rawAkun);
+
+        if (akun.status_akun === "PENDING") {
+          const pesanWa = encodeURIComponent(
+            `Halo Admin EduMarket.id, mohon persetujuan aktivasi akun sekolah:\n` +
+            `• Sekolah: ${akun.nama_sekolah}\n• NPSN: ${akun.npsn}\n• Username: ${akun.username}`
+          );
+          showAuthAlert(
+            `Akun <strong>${akun.nama_sekolah}</strong> masih berstatus <strong>MENUNGGU PERSETUJUAN</strong>. ` +
+            `Pastikan Anda sudah mengonfirmasi pendaftaran di WA Admin:<br>` +
+            `<a href="https://wa.me/${ADMIN_WA_NUMBER}?text=${pesanWa}" target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 mt-2 px-3 py-1.5 rounded-lg bg-emerald-600 text-white font-bold">` +
+            `<i class="fa-brands fa-whatsapp"></i> Hubungi Admin via WA</a>`,
+            "warn"
+          );
+          return;
+        }
+
+        if (akun.status_akun !== "AKTIF") {
+          showAuthAlert("Akun sekolah belum aktif atau ditolak. Silakan hubungi Admin EduMarket.id.", "error");
+          return;
+        }
+
+        let promoObj = null;
+        if (akun.kode_promo) {
+          const { data: pData } = await sb
+            .from("kode_promo")
+            .select("kode, keterangan, potongan_persen")
+            .eq("kode", akun.kode_promo)
+            .maybeSingle();
+          promoObj = pData || { kode: akun.kode_promo, potongan_persen: 0, keterangan: "" };
+        }
+
+        localStorage.setItem("EDUMARKET_SESSION", JSON.stringify({
+          npsn: akun.npsn,
+          username: akun.username,
+          nama_sekolah: akun.nama_sekolah,
+          jenjang: akun.jenjang,
+          nama_kepsek: akun.nama_kepsek || "",
+          nip_kepsek: akun.nip_kepsek || "",
+          kode_promo: akun.kode_promo,
+          modul_aktif: akun.modul_aktif || []
+        }));
+
+        await openStorefront(akun, promoObj);
+      } catch (err) {
+        showAuthAlert(`Gagal masuk: ${err.message}`, "error");
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = `<i class="fa-solid fa-store"></i> Masuk & Buka Etalase`;
+      }
+    }
+
+    async function openStorefront(akun, promoObj = null) {
+      currentSchool = akun;
+      appliedPromo = promoObj;
+
+      localStorage.setItem("SCHOOL_NPSN", akun.npsn);
+      localStorage.setItem("EDUMARKET_NPSN", akun.npsn);
+      localStorage.setItem("SCHOOL_NAME", akun.nama_sekolah);
+      if (akun.nama_kepsek) localStorage.setItem("PRINCIPAL_NAME", akun.nama_kepsek);
+      if (akun.nip_kepsek) localStorage.setItem("PRINCIPAL_NIP", akun.nip_kepsek);
+
+      document.getElementById("auth-section").classList.add("hidden");
+      document.getElementById("storefront-section").classList.remove("hidden");
+      document.getElementById("session-bar").classList.remove("hidden");
+      document.getElementById("session-bar").classList.add("flex");
+      document.getElementById("topbar-school-badge").textContent = `${akun.nama_sekolah} (${akun.npsn})`;
+
+      document.getElementById("welcome-school-title").textContent = `Selamat Datang, ${akun.nama_sekolah}`;
+      document.getElementById("welcome-school-meta").textContent =
+        `NPSN: ${akun.npsn} • Jenjang: ${akun.jenjang || "-"} • Username: ${akun.username} • Status: ${akun.status_akun}`;
+
+      const promoBox = document.getElementById("welcome-promo-info");
+      const statusNote = document.getElementById("store-status-note");
+
+      if (promoObj && promoObj.kode) {
+        const isFree = Number(promoObj.potongan_persen) >= 100;
+        promoBox.textContent = isFree
+          ? `Kode ${promoObj.kode} — GRATIS 100%`
+          : `Kode ${promoObj.kode} — Diskon ${promoObj.potongan_persen}%`;
+        statusNote.textContent = isFree
+          ? `Promo aktif (${promoObj.kode}): Tarif produk Rp0 / Gratis.`
+          : `Promo aktif (${promoObj.kode}): Potongan ${promoObj.potongan_persen}% diterapkan.`;
+      } else {
+        promoBox.textContent = "Tidak menggunakan kode promo";
+        statusNote.textContent = "Tarif normal berlaku untuk aktivasi modul baru.";
+      }
+
+      await loadSchoolPortalAndModulePins(akun);
+      renderEtalase();
+    }
+
+    function hitungHargaPromo(hargaNormal) {
+      if (!appliedPromo) return { hargaAkhir: hargaNormal, isGratis: false };
+      const pct = Number(appliedPromo.potongan_persen || 0);
+      if (pct >= 100) return { hargaAkhir: 0, isGratis: true };
+      const akhir = Math.max(0, Math.round(hargaNormal * (1 - pct / 100)));
+      return { hargaAkhir: akhir, isGratis: akhir === 0 };
+    }
+
+    function renderEtalase() {
+      const grid = document.getElementById("product-grid");
+      const aktifList = Array.isArray(currentSchool.modul_aktif) ? currentSchool.modul_aktif : [];
+      const isApprovedSchool = String(currentSchool.status_akun || "").toUpperCase() === "AKTIF";
+
+      grid.innerHTML = ETALASE_PRODUK.map((item) => {
+        const modMeta = schoolModulesMap[item.kode] || schoolModulesMap[item.dbKode] || null;
+        const sudahAktif =
+          aktifList.includes(item.kode) ||
+          aktifList.includes(item.dbKode) ||
+          Boolean(modMeta && modMeta.aktif);
+        const pinModul = (modMeta && modMeta.pin_akses) || schoolPortalPin || "";
+        const { hargaAkhir, isGratis } = hitungHargaPromo(item.hargaNormal);
+
+        let hargaHtml = `<div class="text-base font-black text-slate-900">${formatRupiah(hargaAkhir)} <span class="text-xs font-medium text-slate-400">/ tahun</span></div>`;
+        if (appliedPromo && hargaAkhir !== item.hargaNormal) {
+          hargaHtml = `
+            <div class="text-xs line-through text-slate-400">${formatRupiah(item.hargaNormal)}</div>
+            <div class="text-base font-black ${isGratis ? "text-emerald-600" : "text-amber-700"}">
+              ${isGratis ? "GRATIS" : formatRupiah(hargaAkhir)}
+              <span class="text-[11px] font-semibold text-slate-500">/ tahun</span>
+            </div>
+          `;
+        }
+
+        let pinBoxHtml = "";
+        if (isApprovedSchool && item.tersedia && sudahAktif && pinModul) {
+          pinBoxHtml = `
+            <div class="p-2.5 rounded-2xl bg-emerald-50/90 border border-emerald-200 flex items-center justify-between gap-2">
+              <div class="min-w-0">
+                <span class="block text-[10px] font-bold uppercase tracking-wider text-emerald-700">
+                  <i class="fa-solid fa-key mr-1"></i> PIN Akses Sekolah
+                </span>
+                <span class="block font-mono text-sm font-black tracking-widest text-slate-900">${escapeAttr(pinModul)}</span>
+              </div>
+              <button type="button" onclick="copyModulePin('${escapeAttr(pinModul)}', this)"
+                class="px-2.5 py-1.5 rounded-xl bg-white hover:bg-emerald-100 text-emerald-800 border border-emerald-300 text-[11px] font-extrabold transition flex-shrink-0">
+                <i class="fa-regular fa-copy mr-1"></i> Salin PIN
+              </button>
+            </div>
+          `;
+        }
+
+        let tombolHtml = "";
+        if (!item.tersedia) {
+          tombolHtml = `
+            <button disabled class="w-full py-2.5 rounded-xl bg-slate-200 text-slate-500 font-bold text-xs cursor-not-allowed">
+              Segera Hadir
+            </button>
+          `;
+        } else if (sudahAktif) {
+          const targetUrl = buildModuleUrl(item.url, currentSchool.npsn, currentSchool);
+          tombolHtml = `
+            <a href="${targetUrl}" target="_blank" rel="noopener"
+               class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs flex items-center justify-center gap-2 transition shadow">
+              <i class="fa-solid fa-arrow-up-right-from-square"></i> Buka Aplikasi
+            </a>
+          `;
+        } else {
+          tombolHtml = `
+            <button onclick="pilihProduk('${item.kode}', '${item.nama.replace(/'/g, "\\'")}', ${hargaAkhir}, ${isGratis})"
+              class="w-full py-2.5 rounded-xl bg-[#0b3c5d] hover:bg-[#092f49] text-white font-extrabold text-xs flex items-center justify-center gap-2 transition shadow">
+              <i class="fa-solid fa-bolt"></i> ${isGratis ? "Aktifkan Gratis Sekarang" : "Pilih & Aktifkan Produk"}
+            </button>
+          `;
+        }
+
+        return `
+          <article class="bg-white rounded-3xl p-5 border border-slate-200 shadow-sm flex flex-col justify-between gap-4">
+            <div class="space-y-3">
+              <div class="flex items-start justify-between gap-2">
+                <div class="w-11 h-11 rounded-2xl ${item.warna} text-white flex items-center justify-center text-lg shadow">
+                  <i class="fa-solid ${item.ikon}"></i>
+                </div>
+                ${sudahAktif
+                  ? `<span class="text-[11px] font-extrabold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800">AKTIF</span>`
+                  : item.tersedia
+                    ? `<span class="text-[11px] font-extrabold px-2.5 py-1 rounded-full bg-sky-100 text-sky-800">TERSEDIA</span>`
+                    : `<span class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-slate-100 text-slate-500">PERSIAPAN</span>`
+                }
+              </div>
+
+              <div>
+                <h4 class="font-extrabold text-base text-slate-900">${item.nama}</h4>
+                <p class="text-xs text-slate-600 mt-1 leading-relaxed">${item.deskripsi}</p>
+              </div>
+            </div>
+
+            <div class="pt-3 border-t border-slate-100 space-y-3">
+              <div>${hargaHtml}</div>
+              ${pinBoxHtml}
+              ${tombolHtml}
+            </div>
+          </article>
+        `;
+      }).join("");
+    }
+
+    async function pilihProduk(kodeModul, namaModul, hargaAkhir, isGratis) {
+      if (!currentSchool) return;
+
+      const aktifBaru = Array.from(new Set([...(currentSchool.modul_aktif || []), kodeModul]));
+      const { error } = await sb
+        .from("sekolah_akun")
+        .update({ modul_aktif: aktifBaru })
+        .eq("id", currentSchool.id);
+
+      if (error) {
+        alert("Gagal mengaktifkan produk: " + error.message);
+        return;
+      }
+
+      const activePin = schoolPortalPin || (await generateUniquePortalPin(currentSchool.npsn));
+      schoolPortalPin = activePin;
+
+      await syncAllSchoolTables({
+        npsn: currentSchool.npsn,
+        namaSekolah: currentSchool.nama_sekolah,
+        jenjang: currentSchool.jenjang,
+        namaKepsek: currentSchool.nama_kepsek,
+        nipKepsek: currentSchool.nip_kepsek,
+        username: currentSchool.username,
+        namaKontak: currentSchool.nama_kontak,
+        noWa: currentSchool.no_wa,
+        kodePromo: currentSchool.kode_promo,
+        modulAktif: aktifBaru,
+        pinAkses: activePin,
+        statusAkun: currentSchool.status_akun || "AKTIF"
+      });
+
+      const dbSlug = mapModulToDbSlug(kodeModul);
+      const modEntry = {
+        aktif: true,
+        status_modul: "AKTIF",
+        pin_akses: activePin
+      };
+      schoolModulesMap[kodeModul] = modEntry;
+      schoolModulesMap[dbSlug] = modEntry;
+
+      currentSchool.modul_aktif = aktifBaru;
+      const savedSession = JSON.parse(localStorage.getItem("EDUMARKET_SESSION") || "{}");
+      savedSession.modul_aktif = aktifBaru;
+      localStorage.setItem("EDUMARKET_SESSION", JSON.stringify(savedSession));
+
+      renderEtalase();
+
+      const produk = ETALASE_PRODUK.find((p) => p.kode === kodeModul);
+      const linkModul = produk && produk.url ? buildModuleUrl(produk.url, currentSchool.npsn, currentSchool) : "";
+
+      if (isGratis) {
+        alert(`Modul "${namaModul}" berhasil diaktifkan GRATIS untuk ${currentSchool.nama_sekolah}.\nPIN Akses Sekolah: ${activePin}`);
+      } else {
+        const waMsg = encodeURIComponent(
+          `Halo Admin EduMarket.id, sekolah kami (${currentSchool.nama_sekolah} / NPSN ${currentSchool.npsn}) ` +
+          `memilih produk ${namaModul} (${formatRupiah(hargaAkhir)}). Mohon panduan aktivasi/pembayaran.`
+        );
+        const bukaWa = confirm(
+          `Produk "${namaModul}" dipilih (${formatRupiah(hargaAkhir)}).\nPIN Akses Sekolah: ${activePin}\nKlik OK untuk konfirmasi ke WA Admin sekarang.`
+        );
+        if (bukaWa) {
+          window.open(`https://wa.me/${ADMIN_WA_NUMBER}?text=${waMsg}`, "_blank", "noopener");
+        }
+      }
+
+      if (linkModul && confirm(`Buka halaman ${namaModul} sekarang?`)) {
+        window.open(linkModul, "_blank", "noopener");
+      }
+    }
+
+    function logoutSchool() {
+      localStorage.removeItem("EDUMARKET_SESSION");
+      currentSchool = null;
+      appliedPromo = null;
+      schoolModulesMap = {};
+      schoolPortalPin = "";
+      document.getElementById("storefront-section").classList.add("hidden");
+      document.getElementById("session-bar").classList.add("hidden");
+      document.getElementById("session-bar").classList.remove("flex");
+      document.getElementById("auth-section").classList.remove("hidden");
+      switchAuthTab("login");
+    }
+
+    (async function initPortal() {
+      const rawSession = localStorage.getItem("EDUMARKET_SESSION");
+      if (!rawSession) return;
+
+      try {
+        const sess = JSON.parse(rawSession);
+        if (!sess.username) return;
+
+        const { data: rawAkun } = await sb
+          .from("sekolah_akun")
+          .select("*")
+          .eq("username", sess.username)
+          .maybeSingle();
+
+        if (rawAkun && rawAkun.status_akun === "AKTIF") {
+          const akun = await enrichAkunWithSekolahMaster(rawAkun);
+          let promoObj = null;
+          if (akun.kode_promo) {
+            const { data: pData } = await sb
+              .from("kode_promo")
+              .select("kode, keterangan, potongan_persen")
+              .eq("kode", akun.kode_promo)
+              .maybeSingle();
+            promoObj = pData || { kode: akun.kode_promo, potongan_persen: 0, keterangan: "" };
+          }
+          await openStorefront(akun, promoObj);
+        } else {
+          logoutSchool();
+        }
+      } catch (_) {}
+    })();
+  </script>
+</body>
+</html>
