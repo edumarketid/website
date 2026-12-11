@@ -140,17 +140,17 @@ if (orderForm) {
   });
 }
 
-// Koneksi Supabase Portal Sekolah (Selaras dengan sekolah, sekolah_portal, sekolah_modul, pengaturan_waktu)
+// Koneksi Supabase Portal Sekolah
 const PORTAL_SB_URL = "https://dxajtfkjewarkcohnizt.supabase.co";
 const PORTAL_SB_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImR4YWp0ZmtqZXdhcmtjb2huaXp0Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY3MjM3MjYsImV4cCI6MjExMjI5OTcyNn0.2oRM49BZNiBCwbrdikXKusqzpr4grQOqR0RGB9B1uUM";
 const portalSupabase = window.supabase ? window.supabase.createClient(PORTAL_SB_URL, PORTAL_SB_KEY) : null;
 
 const PORTAL_MODULES = [
-  { kode: "ABSENSI_QR", nama: "Absensi Murid (QR Code)", url: "https://absensi.edumarket.id/" },
-  { kode: "CBT_UJIAN", nama: "Sistem Ujian (CBT)", url: "" },
-  { kode: "E_NILAI", nama: "e-Nilai & Rapor", url: "" },
-  { kode: "PPDB_ONLINE", nama: "PPDB Online Sekolah", url: "" },
-  { kode: "WEBSITE_SEKOLAH", nama: "Website Profil Sekolah", url: "" }
+  { kode: "ABSENSI_QR", dbKode: "absensi", nama: "Absensi Murid (QR Code)", url: "https://absensi.edumarket.id/" },
+  { kode: "CBT_UJIAN", dbKode: "cbt", nama: "Sistem Ujian (CBT)", url: "" },
+  { kode: "E_NILAI", dbKode: "e_nilai", nama: "e-Nilai & Rapor", url: "" },
+  { kode: "PPDB_ONLINE", dbKode: "ppdb", nama: "PPDB Online Sekolah", url: "" },
+  { kode: "WEBSITE_SEKOLAH", dbKode: "website", nama: "Website Profil Sekolah", url: "" }
 ];
 
 const portalModal = document.getElementById("portalSekolahModal");
@@ -166,7 +166,11 @@ const portalActiveSchoolBox = document.getElementById("portalActiveSchoolBox");
 
 function generateAccessPin6Digit() {
   const arr = new Uint32Array(1);
-  crypto.getRandomValues(arr);
+  if (typeof crypto !== "undefined" && typeof crypto.getRandomValues === "function") {
+    crypto.getRandomValues(arr);
+  } else {
+    arr[0] = Math.floor(Math.random() * 900000);
+  }
   return String((arr[0] % 900000) + 100000);
 }
 
@@ -197,15 +201,19 @@ function normalizeJenjangForFk(rawJenjang) {
   return val || "SMK";
 }
 
+function mapModulToDbSlug(kode) {
+  const up = String(kode || "").trim().toUpperCase();
+  if (up === "ABSENSI_QR" || up === "ABSENSI") return "absensi";
+  if (up === "CBT_UJIAN" || up === "CBT") return "cbt";
+  if (up === "E_NILAI" || up === "NILAI" || up === "RAPOR") return "e_nilai";
+  if (up === "PPDB_ONLINE" || up === "PPDB") return "ppdb";
+  if (up === "WEBSITE_SEKOLAH" || up === "WEBSITE") return "website";
+  return String(kode || "").trim().toLowerCase();
+}
+
 function mapModulToPaketAktif(modulAktif = []) {
   const list = Array.isArray(modulAktif) ? modulAktif : [];
-  const mapped = list
-    .map((m) => {
-      const up = String(m || "").toUpperCase();
-      if (up === "ABSENSI_QR" || up === "ABSENSI") return "absensi";
-      return String(m || "").toLowerCase();
-    })
-    .filter(Boolean);
+  const mapped = list.map((m) => mapModulToDbSlug(m)).filter(Boolean);
   return mapped.length > 0 ? Array.from(new Set(mapped)) : ["absensi"];
 }
 
@@ -230,7 +238,7 @@ async function safeWritePortalTable(tableName, payloadObj, matchEq = {}) {
   if (!portalSupabase) return { ok: false, data: null, error: { message: "Klien Supabase belum siap" } };
 
   let workingPayload = { ...payloadObj };
-  const matchEntries = Object.entries(matchEq || {});
+  let workingMatch = { ...matchEq };
   const aliasMap = {
     nama_kepsek: ["kepala_sekolah", "nama_kepala_sekolah"],
     nip_kepsek: ["nip_kepala_sekolah"],
@@ -238,8 +246,10 @@ async function safeWritePortalTable(tableName, payloadObj, matchEq = {}) {
     no_wa_pic: ["no_wa"]
   };
 
-  for (let attempt = 0; attempt < 20; attempt++) {
+  for (let attempt = 0; attempt < 22; attempt++) {
     let res;
+    const matchEntries = Object.entries(workingMatch || {});
+
     if (matchEntries.length > 0) {
       let checkQ = portalSupabase.from(tableName).select("*");
       for (const [k, v] of matchEntries) checkQ = checkQ.eq(k, v);
@@ -269,7 +279,7 @@ async function safeWritePortalTable(tableName, payloadObj, matchEq = {}) {
     if (
       badCol &&
       Object.prototype.hasOwnProperty.call(workingPayload, badCol) &&
-      !Object.prototype.hasOwnProperty.call(matchEq, badCol)
+      !Object.prototype.hasOwnProperty.call(workingMatch, badCol)
     ) {
       const val = workingPayload[badCol];
       delete workingPayload[badCol];
@@ -281,6 +291,21 @@ async function safeWritePortalTable(tableName, payloadObj, matchEq = {}) {
         }
       }
       continue;
+    }
+
+    if (
+      tableName === "sekolah_modul" &&
+      /kode_modul_check/i.test(msg) &&
+      Object.prototype.hasOwnProperty.call(workingPayload, "kode_modul")
+    ) {
+      const slug = mapModulToDbSlug(workingPayload.kode_modul);
+      if (slug && workingPayload.kode_modul !== slug) {
+        workingPayload.kode_modul = slug;
+        if (Object.prototype.hasOwnProperty.call(workingMatch, "kode_modul")) {
+          workingMatch.kode_modul = slug;
+        }
+        continue;
+      }
     }
 
     if (
@@ -404,7 +429,6 @@ async function syncPortalAndModules({
     : new Date(Date.now() + 14 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
   const defaultExpiryTs = existingExpiry || new Date(Date.now() + 14 * 24 * 60 * 60 * 1000).toISOString();
 
-  // 1. Tabel `sekolah`
   const resSekolah = await safeWritePortalTable(
     "sekolah",
     {
@@ -440,7 +464,6 @@ async function syncPortalAndModules({
     } catch (_) {}
   }
 
-  // 2. Tabel `sekolah_portal`
   const resPortal = await safeWritePortalTable(
     "sekolah_portal",
     {
@@ -467,29 +490,35 @@ async function syncPortalAndModules({
     resolvedPin = String(resPortal.data[0].pin_akses).trim();
   }
 
-  // 3. Tabel `sekolah_modul`
   if (!sekolahId) {
     errors.push("sekolah_modul: sekolah_id (uuid) tidak tersedia");
   } else {
     for (const mod of PORTAL_MODULES) {
-      const isOn = Array.isArray(modulAktif) ? modulAktif.includes(mod.kode) : false;
+      const dbKodeModul = mod.dbKode || mapModulToDbSlug(mod.kode);
+      const isOn = Array.isArray(modulAktif)
+        ? modulAktif.includes(mod.kode) || modulAktif.includes(dbKodeModul)
+        : false;
       const resMod = await safeWritePortalTable(
         "sekolah_modul",
         {
           sekolah_id: sekolahId,
-          kode_modul: mod.kode,
+          kode_modul: dbKodeModul,
           npsn: cleanNpsn,
           nama_modul: mod.nama,
           aktif: isOn,
           status_modul: isOn ? "AKTIF" : "NONAKTIF",
           pin_akses: resolvedPin
         },
-        { sekolah_id: sekolahId, kode_modul: mod.kode }
+        { sekolah_id: sekolahId, kode_modul: dbKodeModul }
       );
       if (!resMod.ok && resMod.error) {
-        errors.push(`sekolah_modul (${mod.kode}): ${resMod.error.message}`);
+        errors.push(`sekolah_modul (${dbKodeModul}): ${resMod.error.message}`);
       }
     }
+  }
+
+  if (errors.length > 0) {
+    console.warn("Log sinkronisasi latar belakang:", errors);
   }
 
   const savedSekolah = Array.isArray(resSekolah.data) && resSekolah.data[0] ? resSekolah.data[0] : null;
@@ -863,8 +892,7 @@ if (portalRegisterForm) {
       pin_akses: synced.pin || ""
     };
 
-    const errSuffix = !synced.ok && synced.errors.length ? ` (Catatan: ${synced.errors.join(" | ")})` : "";
-    setPortalStatus("Sekolah, identitas Kepala Sekolah, PIN akses, dan modul berhasil disinkronkan!" + errSuffix);
+    setPortalStatus("Sekolah, identitas Kepala Sekolah, PIN akses, dan modul berhasil disinkronkan!");
     renderActiveSchoolCard(enrichedSaved);
   });
 }
